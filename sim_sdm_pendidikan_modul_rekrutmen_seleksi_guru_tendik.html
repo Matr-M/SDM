@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIM SDM Pendidikan — Rekrutmen & Seleksi Guru/Tendik</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        surface: {
+                            light: '#F7F8F6',
+                            card: '#FFFFFF',
+                            dark: '#111312',
+                            darkcard: '#191C1A',
+                        },
+                        forest: {
+                            50: '#EDF5F0',
+                            100: '#D8EAE0',
+                            500: '#3B8263',
+                            600: '#2D6A4F',
+                            700: '#23533E',
+                            800: '#1B4332',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F7F8F6;
+            color: #181B19;
+        }
+        .dark body {
+            background-color: #111312;
+            color: #E8EBE9;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        /* Minimalist scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD2CE;
+            border-radius: 3px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #2E3431;
+        }
+        /* Print styles for Executive Report */
+        @media print {
+            body {
+                background: #FFFFFF !important;
+                color: #000000 !important;
+            }
+            aside, header, .no-print, #toast-container {
+                display: none !important;
+            }
+            main {
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+            .tab-section {
+                display: none !important;
+            }
+            #tab-laporan {
+                display: block !important;
+            }
+            .print-border {
+                border: 1px solid #d1d5db !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+        }
+        .print-only {
+            display: none;
+        }
+    </style>
+</head>
+<body class="antialiased transition-colors duration-200">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <div class="flex min-h-screen w-full">
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden"></div>
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white dark:bg-[#151816] border-r border-[#E2E5E2] dark:border-[#252A27] flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen shrink-0">
+            <!-- Brand Header -->
+            <div class="h-16 px-5 flex items-center justify-between border-b border-[#E2E5E2] dark:border-[#252A27]">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-forest-600 text-white flex items-center justify-center">
+                        <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                    </div>
+                    <div class="leading-tight">
+                        <div class="font-bold text-sm tracking-tight text-neutral-900 dark:text-neutral-100">SIM SDM</div>
+                        <div class="text-[11px] text-neutral-500 dark:text-neutral-400">Rekrutmen Terpadu</div>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+                <div class="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">Menu Utama</div>
+                
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors bg-forest-50 dark:bg-forest-800/30 text-forest-700 dark:text-forest-100 border border-forest-100 dark:border-forest-700/40">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span>Dashboard Eksekutif</span>
+                </button>
+
+                <button onclick="switchTab('lowongan')" data-tab="lowongan" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#1E2220] border border-transparent">
+                    <i data-lucide="briefcase" class="w-4 h-4"></i>
+                    <span>Lowongan & Formasi</span>
+                </button>
+
+                <button onclick="switchTab('pelamar')" data-tab="pelamar" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#1E2220] border border-transparent">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>Pipeline & Seleksi</span>
+                </button>
+
+                <button onclick="switchTab('laporan')" data-tab="laporan" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#1E2220] border border-transparent">
+                    <i data-lucide="file-bar-chart-2" class="w-4 h-4"></i>
+                    <span>Laporan Rekapitulasi</span>
+                </button>
+
+                <div class="pt-4 mt-4 border-t border-[#E2E5E2] dark:border-[#252A27]">
+                    <div class="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">Utilitas</div>
+                    <button onclick="resetDemoData()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-[#1E2220] transition-colors">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>Reset Data Simulasi</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4 border-t border-[#E2E5E2] dark:border-[#252A27]">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-semibold text-neutral-800 dark:text-neutral-200 truncate">Yayasan Nusantara</div>
+                        <div class="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">SD • SMP • SMA Terpadu</div>
+                    </div>
+                    <button onclick="toggleDarkMode()" id="theme-toggle" title="Ganti Tema Terang/Gelap" class="p-2 rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#222624] transition-colors">
+                        <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- TOP BAR -->
+            <header class="sticky top-0 z-20 h-16 bg-white/90 dark:bg-[#151816]/90 backdrop-blur border-b border-[#E2E5E2] dark:border-[#252A27] px-4 sm:px-6 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] text-neutral-600 dark:text-neutral-300">
+                        <i data-lucide="menu" class="w-4 h-4"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h1 id="page-title" class="text-base sm:text-lg font-semibold tracking-tight text-neutral-900 dark:text-neutral-100 truncate">Dashboard Eksekutif</h1>
+                        <p id="page-subtitle" class="text-xs text-neutral-500 dark:text-neutral-400 hidden sm:block truncate">Ringkasan metrik rekrutmen & seleksi Guru/Tendik secara real-time</p>
+                    </div>
+                </div>
+
+                <!-- Level Switcher -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <div id="level-switcher" class="inline-flex items-center p-1 rounded-lg bg-[#EFF1EE] dark:bg-[#1E2220] border border-[#E2E5E2] dark:border-[#2A2F2C]" role="group" aria-label="Filter Jenjang Sekolah">
+                        <button onclick="changeLevel('ALL')" data-lvl="ALL" class="lvl-btn px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium transition-colors bg-white dark:bg-[#2A2F2C] text-forest-700 dark:text-forest-100 border border-[#D8DCD8] dark:border-[#3A423E]">Semua</button>
+                        <button onclick="changeLevel('SD')" data-lvl="SD" class="lvl-btn px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium transition-colors text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 border border-transparent">SD</button>
+                        <button onclick="changeLevel('SMP')" data-lvl="SMP" class="lvl-btn px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium transition-colors text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 border border-transparent">SMP</button>
+                        <button onclick="changeLevel('SMA')" data-lvl="SMA" class="lvl-btn px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium transition-colors text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 border border-transparent">SMA</button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- CONTENT VIEWPORT -->
+            <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+                <!-- ========================================= -->
+                <!-- TAB 1: DASHBOARD EKSEKUTIF                -->
+                <!-- ========================================= -->
+                <section id="tab-dashboard" class="tab-section space-y-6">
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl p-5">
+                            <div class="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
+                                <span class="text-xs font-medium uppercase tracking-wider">Lowongan Aktif</span>
+                                <i data-lucide="briefcase" class="w-4 h-4 text-forest-600"></i>
+                            </div>
+                            <div id="kpi-lowongan" class="mt-2 text-3xl font-bold tabular-nums text-neutral-900 dark:text-neutral-100">0</div>
+                            <div id="kpi-lowongan-sub" class="mt-1 text-xs text-neutral-500 dark:text-neutral-400 tabular-nums">0 total kuota formasi</div>
+                        </div>
+
+                        <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl p-5">
+                            <div class="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
+                                <span class="text-xs font-medium uppercase tracking-wider">Total Pelamar</span>
+                                <i data-lucide="users" class="w-4 h-4 text-forest-600"></i>
+                            </div>
+                            <div id="kpi-pelamar" class="mt-2 text-3xl font-bold tabular-nums text-neutral-900 dark:text-neutral-100">0</div>
+                            <div id="kpi-pelamar-sub" class="mt-1 text-xs text-neutral-500 dark:text-neutral-400 tabular-nums">Rata-rata skor: 0.0</div>
+                        </div>
+
+                        <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl p-5">
+                            <div class="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
+                                <span class="text-xs font-medium uppercase tracking-wider">Wawancara / Microteaching</span>
+                                <i data-lucide="presentation" class="w-4 h-4 text-amber-600 dark:text-amber-400"></i>
+                            </div>
+                            <div id="kpi-tahap-lanjut" class="mt-2 text-3xl font-bold tabular-nums text-neutral-900 dark:text-neutral-100">0</div>
+                            <div class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Kandidat dalam evaluasi akhir</div>
+                        </div>
+
+                        <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl p-5">
+                            <div class="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
+                                <span class="text-xs font-medium uppercase tracking-wider">Diterima (SK)</span>
+                                <i data-lucide="user-check" class="w-4 h-4 text-forest-600"></i>
+                            </div>
+                            <div id="kpi-diterima" class="mt-2 text-3xl font-bold tabular-nums text-forest-700 dark:text-forest-100">0</div>
+                            <div id="kpi-diterima-sub" class="mt-1 text-xs text-neutral-500 dark:text-neutral-400 tabular-nums">Siap penerbitan SK Penempatan</div>
+                        </div>
+                    </div>
+
+                    <!-- Workflow 6 Tahap -->
+                    <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl p-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h2 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Alur Kerja Rekrutmen & Seleksi (Workflow 6 Tahap)</h2>
+                                <p class="text-xs text-neutral-500 dark:text-neutral-400">Standar operasional pengadaan Guru & Tenaga Kependidikan digital</p>
+                            </div>
+                            <span id="workflow-level-badge" class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-forest-50 dark:bg-forest-800/30 text-forest-700 dark:text-forest-100 border border-forest-100 dark:border-forest-700/40 self-start sm:self-auto">
+                                Semua Jenjang
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5" id="workflow-steps">
+                            <!-- Filled by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div class="lg:col-span-7 bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl p-5 flex flex-col">
+                            <div class="mb-4">
+                                <h2 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Distribusi Pelamar per Tahap Seleksi</h2>
+                                <p class="text-xs text-neutral-500 dark:text-neutral-400">Jumlah kandidat aktif pada setiap tahapan pipeline</p>
+                            </div>
+                            <div class="relative h-64 w-full">
+                                <canvas id="stageChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5 bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl p-5 flex flex-col">
+                            <div class="mb-4">
+                                <h2 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Komposisi Pelamar per Jenjang</h2>
+                                <p class="text-xs text-neutral-500 dark:text-neutral-400">Proporsi pendaftar SD, SMP, dan SMA</p>
+                            </div>
+                            <div class="relative h-64 w-full flex items-center justify-center">
+                                <canvas id="levelChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================= -->
+                <!-- TAB 2: MANAJEMEN LOWONGAN / FORMASI       -->
+                <!-- ========================================= -->
+                <section id="tab-lowongan" class="tab-section hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">Daftar Lowongan & Formasi Guru/Tendik</h2>
+                            <p class="text-xs text-neutral-500 dark:text-neutral-400">Kelola kebutuhan tenaga pendidik dan kependidikan per unit jenjang</p>
+                        </div>
+                        <button onclick="openJobModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-forest-600 hover:bg-forest-700 text-white transition-colors">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Tambah Formasi Baru</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-[#E2E5E2] dark:border-[#252A27] bg-[#F2F4F1] dark:bg-[#1E2220] text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                                        <th class="py-3 px-4">Jabatan / Mata Pelajaran</th>
+                                        <th class="py-3 px-4">Jenjang</th>
+                                        <th class="py-3 px-4 text-center">Kuota</th>
+                                        <th class="py-3 px-4 text-center">Pelamar</th>
+                                        <th class="py-3 px-4">Batas Waktu</th>
+                                        <th class="py-3 px-4">Status</th>
+                                        <th class="py-3 px-4 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="jobs-table-body" class="divide-y divide-[#E2E5E2] dark:divide-[#252A27] text-sm">
+                                    <!-- Filled by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================= -->
+                <!-- TAB 3: PIPELINE PELAMAR & SELEKSI         -->
+                <!-- ========================================= -->
+                <section id="tab-pelamar" class="tab-section hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">Pipeline Pelamar & Penilaian Terbobot</h2>
+                            <p class="text-xs text-neutral-500 dark:text-neutral-400">Bobot otomatis: Administrasi 20% • Tes Tulis 25% • Microteaching 35% • Wawancara 20%</p>
+                        </div>
+                        <button onclick="openApplicantModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-forest-600 hover:bg-forest-700 text-white transition-colors">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span>Tambah Pelamar</span>
+                        </button>
+                    </div>
+
+                    <!-- Search & Filter Bar -->
+                    <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl p-3 flex flex-col sm:flex-row gap-3">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="search-applicant" oninput="renderApplicantsTable()" placeholder="Cari nama pelamar, formasi, atau email..." class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                        </div>
+                        <select id="filter-stage" onchange="renderApplicantsTable()" class="px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                            <option value="ALL">Semua Tahap Seleksi</option>
+                            <option value="Seleksi Administrasi">Seleksi Administrasi</option>
+                            <option value="Tes Kompetensi">Tes Kompetensi</option>
+                            <option value="Microteaching">Microteaching</option>
+                            <option value="Wawancara">Wawancara</option>
+                            <option value="Diterima">Diterima</option>
+                            <option value="Ditolak">Ditolak</option>
+                        </select>
+                    </div>
+
+                    <!-- Applicants Table -->
+                    <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-[#E2E5E2] dark:border-[#252A27] bg-[#F2F4F1] dark:bg-[#1E2220] text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                                        <th class="py-3 px-4">Nama Kandidat</th>
+                                        <th class="py-3 px-4">Formasi & Jenjang</th>
+                                        <th class="py-3 px-4">Tahap Saat Ini</th>
+                                        <th class="py-3 px-4 text-right">Skor Akhir</th>
+                                        <th class="py-3 px-4">Rekomendasi</th>
+                                        <th class="py-3 px-4 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="applicants-table-body" class="divide-y divide-[#E2E5E2] dark:divide-[#252A27] text-sm">
+                                    <!-- Filled by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="px-4 py-2.5 border-t border-[#E2E5E2] dark:border-[#252A27] bg-[#F7F8F6] dark:bg-[#151816] text-xs text-neutral-500 dark:text-neutral-400 flex items-center justify-between">
+                            <span id="applicant-count-label" class="tabular-nums">Menampilkan 0 pelamar</span>
+                            <span>Ambang Lulus: ≥ 80 • Cadangan: 65–79 • Ditolak: &lt; 65</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================= -->
+                <!-- TAB 4: OUTPUT LAPORAN REKAPITULASI        -->
+                <!-- ========================================= -->
+                <section id="tab-laporan" class="tab-section hidden space-y-5">
+                    <!-- Print-only Official Header -->
+                    <div class="print-only pb-4 mb-4 border-b-2 border-neutral-800">
+                        <h1 class="text-xl font-bold uppercase tracking-tight">Laporan Rekapitulasi Hasil Seleksi Guru & Tendik</h1>
+                        <p class="text-sm text-neutral-600">Yayasan Pendidikan Nusantara — Unit Sekolah Terpadu SD, SMP, SMA</p>
+                        <p id="print-meta" class="text-xs text-neutral-500 mt-1"></p>
+                    </div>
+
+                    <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">Laporan Rekapitulasi & Peringkat Akhir Kandidat</h2>
+                            <p class="text-xs text-neutral-500 dark:text-neutral-400">Siap cetak (PDF/Print) maupun ekspor data ke format CSV/JSON</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-[#E2E5E2] dark:border-[#2C322F] bg-white dark:bg-[#191C1A] text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-[#222624] transition-colors">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                <span>Ekspor CSV</span>
+                            </button>
+                            <button onclick="exportJSON()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-[#E2E5E2] dark:border-[#2C322F] bg-white dark:bg-[#191C1A] text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-[#222624] transition-colors">
+                                <i data-lucide="braces" class="w-3.5 h-3.5"></i>
+                                <span>Ekspor JSON</span>
+                            </button>
+                            <button onclick="printReport()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-forest-600 hover:bg-forest-700 text-white transition-colors">
+                                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                <span>Cetak Laporan</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl overflow-hidden print-border">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-[#E2E5E2] dark:border-[#252A27] bg-[#F2F4F1] dark:bg-[#1E2220] text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                                        <th class="py-3 px-4 text-center w-14">Rank</th>
+                                        <th class="py-3 px-4">Nama Kandidat</th>
+                                        <th class="py-3 px-4">Formasi</th>
+                                        <th class="py-3 px-4 text-center">Jenjang</th>
+                                        <th class="py-3 px-4 text-right">Adm (20%)</th>
+                                        <th class="py-3 px-4 text-right">Tes (25%)</th>
+                                        <th class="py-3 px-4 text-right">Micro (35%)</th>
+                                        <th class="py-3 px-4 text-right">Wwc (20%)</th>
+                                        <th class="py-3 px-4 text-right">Skor Akhir</th>
+                                        <th class="py-3 px-4">Rekomendasi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="report-table-body" class="divide-y divide-[#E2E5E2] dark:divide-[#252A27] text-sm">
+                                    <!-- Filled by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- MODAL 1: TAMBAH / EDIT FORMASI            -->
+    <!-- ========================================= -->
+    <div id="modal-job" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#2A2F2C] rounded-xl w-full max-w-md overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#E2E5E2] dark:border-[#252A27] flex items-center justify-between">
+                <h3 id="modal-job-title" class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Tambah Formasi Baru</h3>
+                <button onclick="closeModal('modal-job')" class="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form id="form-job" onsubmit="saveJob(event)" class="p-5 space-y-4">
+                <input type="hidden" id="job-id">
+                <div>
+                    <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Jabatan / Mata Pelajaran</label>
+                    <input type="text" id="job-title" required placeholder="Contoh: Guru Matematika SMP" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Jenjang</label>
+                        <select id="job-level" required class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                            <option value="SD">SD</option>
+                            <option value="SMP">SMP</option>
+                            <option value="SMA">SMA</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Kuota Kebutuhan</label>
+                        <input type="number" id="job-quota" min="1" value="1" required class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 tabular-nums focus:outline-none focus:border-forest-600">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Batas Waktu</label>
+                        <input type="date" id="job-deadline" required class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Status</label>
+                        <select id="job-status" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                            <option value="Aktif">Aktif</option>
+                            <option value="Ditutup">Ditutup</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pt-2 flex justify-end gap-2 border-t border-[#E2E5E2] dark:border-[#252A27]">
+                    <button type="button" onclick="closeModal('modal-job')" class="px-4 py-2 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#222624]">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg text-xs font-medium bg-forest-600 hover:bg-forest-700 text-white">Simpan Formasi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- MODAL 2: DETAIL & PENILAIAN PELAMAR       -->
+    <!-- ========================================= -->
+    <div id="modal-applicant" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#2A2F2C] rounded-xl w-full max-w-lg overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-5 py-4 border-b border-[#E2E5E2] dark:border-[#252A27] flex items-center justify-between shrink-0">
+                <h3 id="modal-applicant-title" class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Detail & Penilaian Pelamar</h3>
+                <button onclick="closeModal('modal-applicant')" class="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form id="form-applicant" onsubmit="saveApplicant(event)" class="p-5 space-y-4 overflow-y-auto">
+                <input type="hidden" id="app-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Nama Lengkap</label>
+                        <input type="text" id="app-name" required placeholder="Nama lengkap kandidat" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Email Kontak</label>
+                        <input type="email" id="app-email" required placeholder="kandidat@email.com" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Formasi yang Dilamar</label>
+                        <select id="app-job" required class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Tahap Seleksi</label>
+                        <select id="app-stage" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                            <option value="Seleksi Administrasi">Seleksi Administrasi</option>
+                            <option value="Tes Kompetensi">Tes Kompetensi</option>
+                            <option value="Microteaching">Microteaching</option>
+                            <option value="Wawancara">Wawancara</option>
+                            <option value="Diterima">Diterima</option>
+                            <option value="Ditolak">Ditolak</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Scoring Section -->
+                <div class="p-4 rounded-xl bg-[#F7F8F6] dark:bg-[#131614] border border-[#E2E5E2] dark:border-[#252A27] space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300">Skor Penilaian Terbobot (0–100)</span>
+                        <span class="text-[11px] text-neutral-500">Hitung otomatis</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] text-neutral-500 dark:text-neutral-400 mb-1">Administrasi (20%)</label>
+                            <input type="number" id="score-adm" min="0" max="100" value="80" oninput="updateLiveScorePreview()" class="w-full px-3 py-1.5 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-white dark:bg-[#191C1A] tabular-nums focus:outline-none focus:border-forest-600">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-neutral-500 dark:text-neutral-400 mb-1">Tes Tulis (25%)</label>
+                            <input type="number" id="score-tes" min="0" max="100" value="80" oninput="updateLiveScorePreview()" class="w-full px-3 py-1.5 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-white dark:bg-[#191C1A] tabular-nums focus:outline-none focus:border-forest-600">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-neutral-500 dark:text-neutral-400 mb-1">Microteaching (35%)</label>
+                            <input type="number" id="score-micro" min="0" max="100" value="80" oninput="updateLiveScorePreview()" class="w-full px-3 py-1.5 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-white dark:bg-[#191C1A] tabular-nums focus:outline-none focus:border-forest-600">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-neutral-500 dark:text-neutral-400 mb-1">Wawancara (20%)</label>
+                            <input type="number" id="score-wwc" min="0" max="100" value="80" oninput="updateLiveScorePreview()" class="w-full px-3 py-1.5 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-white dark:bg-[#191C1A] tabular-nums focus:outline-none focus:border-forest-600">
+                        </div>
+                    </div>
+                    <div class="pt-3 mt-1 border-t border-[#E2E5E2] dark:border-[#252A27] flex items-center justify-between">
+                        <div>
+                            <div class="text-[11px] text-neutral-500">Skor Akhir Terbobot</div>
+                            <div id="live-final-score" class="text-2xl font-bold tabular-nums text-neutral-900 dark:text-neutral-100">80.0</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[11px] text-neutral-500 mb-1">Rekomendasi Otomatis</div>
+                            <div id="live-recommendation"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Catatan Pewawancara / Penguji</label>
+                    <textarea id="app-notes" rows="2" placeholder="Catatan singkat kualifikasi atau hasil observasi..." class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600"></textarea>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2 border-t border-[#E2E5E2] dark:border-[#252A27]">
+                    <button type="button" onclick="closeModal('modal-applicant')" class="px-4 py-2 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#222624]">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg text-xs font-medium bg-forest-600 hover:bg-forest-700 text-white">Simpan Data & Nilai</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. KONFIGURASI & DATA AWAL ---
+        const STORAGE_KEY = 'sim_sdm_rekrutmen_v1';
+        const THEME_KEY = 'sim_sdm_theme_v1';
+
+        const STAGES = [
+            'Seleksi Administrasi',
+            'Tes Kompetensi',
+            'Microteaching',
+            'Wawancara',
+            'Diterima',
+            'Ditolak'
+        ];
+
+        const WORKFLOW_STEPS = [
+            { num: '01', title: 'Pengajuan Formasi', desc: 'Analisis kebutuhan guru/tendik tiap unit.' },
+            { num: '02', title: 'Publikasi Lowongan', desc: 'Penayangan formasi & batas pendaftaran.' },
+            { num: '03', title: 'Seleksi Administrasi', desc: 'Verifikasi berkas & linearitas ijazah (20%).' },
+            { num: '04', title: 'Tes & Microteaching', desc: 'Uji kompetensi (25%) & praktik ajar (35%).' },
+            { num: '05', title: 'Wawancara Kepsek', desc: 'Evaluasi visi & komitmen kerja (20%).' },
+            { num: '06', title: 'SK Penempatan', desc: 'Penetapan lulus & penerbitan SK yayasan.' }
+        ];
+
+        const DEFAULT_DATA = {
+            jobs: [
+                { id: 101, title: 'Guru Kelas SD (Tematik)', level: 'SD', quota: 2, deadline: '2026-01-15', status: 'Aktif' },
+                { id: 102, title: 'Guru PJOK & Pembina Ekskul', level: 'SD', quota: 1, deadline: '2026-01-20', status: 'Aktif' },
+                { id: 103, title: 'Guru Matematika SMP', level: 'SMP', quota: 1, deadline: '2026-01-18', status: 'Aktif' },
+                { id: 104, title: 'Guru Bahasa Inggris SMP', level: 'SMP', quota: 1, deadline: '2026-01-25', status: 'Aktif' },
+                { id: 105, title: 'Guru Fisika SMA (Peminatan)', level: 'SMA', quota: 1, deadline: '2026-01-12', status: 'Aktif' },
+                { id: 106, title: 'Staf Tata Usaha & Operator Dapodik', level: 'SMA', quota: 1, deadline: '2026-01-30', status: 'Aktif' }
+            ],
+            applicants: [
+                { id: 1, name: 'Anisa Rahmawati, S.Pd.', email: 'anisa.r@mail.id', jobId: 101, stage: 'Diterima', adm: 92, tes: 88, micro: 90, wwc: 89, notes: 'Penguasaan kelas sangat baik dan komunikatif.' },
+                { id: 2, name: 'Budi Santoso, S.Pd.SD.', email: 'budi.santoso@mail.id', jobId: 101, stage: 'Wawancara', adm: 84, tes: 78, micro: 82, wwc: 80, notes: 'Pengalaman mengajar 3 tahun di sekolah swasta.' },
+                { id: 3, name: 'Dina Marlina, S.Pd.', email: 'dina.m@mail.id', jobId: 102, stage: 'Microteaching', adm: 80, tes: 74, micro: 76, wwc: 75, notes: 'Aktif dalam kepelatihan olahraga pelajar.' },
+                { id: 4, name: 'Eko Prasetyo, M.Pd.', email: 'eko.p@mail.id', jobId: 103, stage: 'Diterima', adm: 90, tes: 94, micro: 88, wwc: 91, notes: 'Lulusan PPG Prajabatan, sangat kuat di numerasi.' },
+                { id: 5, name: 'Farah Nabila, S.Pd.', email: 'farah.n@mail.id', jobId: 103, stage: 'Tes Kompetensi', adm: 78, tes: 70, micro: 72, wwc: 70, notes: 'Perlu evaluasi lebih lanjut pada praktik mengajar.' },
+                { id: 6, name: 'Gilang Ramadhan, S.Pd.', email: 'gilang.r@mail.id', jobId: 104, stage: 'Wawancara', adm: 88, tes: 85, micro: 84, wwc: 86, notes: 'Skor TOEFL tinggi dan metode ajar interaktif.' },
+                { id: 7, name: 'Hana Pertiwi, S.Si., M.Pd.', email: 'hana.pertiwi@mail.id', jobId: 105, stage: 'Microteaching', adm: 91, tes: 87, micro: 85, wwc: 82, notes: 'Berpengalaman membimbing olimpiade fisika.' },
+                { id: 8, name: 'Irfan Hakim, S.Kom.', email: 'irfan.h@mail.id', jobId: 106, stage: 'Seleksi Administrasi', adm: 86, tes: 80, micro: 75, wwc: 78, notes: 'Mahir manajemen database & administrasi sekolah.' },
+                { id: 9, name: 'Joko Susilo, S.Pd.', email: 'joko.s@mail.id', jobId: 105, stage: 'Ditolak', adm: 62, tes: 58, micro: 60, wwc: 55, notes: 'Linearitas ijazah belum sesuai kebutuhan formasi.' },
+                { id: 10, name: 'Kartika Sari, S.Pd.', email: 'kartika.s@mail.id', jobId: 104, stage: 'Seleksi Administrasi', adm: 75, tes: 68, micro: 70, wwc: 72, notes: 'Berkas lengkap, menunggu jadwal tes tertulis.' }
+            ]
+        };
+
+        let appData = loadData();
+        let currentLevel = 'ALL';
+        let currentTab = 'dashboard';
+        let stageChart = null;
+        let levelChart = null;
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (err) {
+                console.error('Gagal membaca localStorage:', err);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (err) {
+                console.error('Gagal menyimpan localStorage:', err);
+            }
+        }
+
+        function resetDemoData() {
+            appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            saveData();
+            refreshAll();
+            showToast('Data simulasi berhasil dikembalikan ke kondisi awal.');
+        }
+
+        // --- 2. THEME & NAVIGATION ---
+        function initTheme() {
+            const saved = localStorage.getItem(THEME_KEY);
+            if (saved === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            renderCharts();
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tab) {
+                    btn.className = 'nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors bg-forest-50 dark:bg-forest-800/30 text-forest-700 dark:text-forest-100 border border-forest-100 dark:border-forest-700/40';
+                } else {
+                    btn.className = 'nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#1E2220] border border-transparent';
+                }
+            });
+
+            const meta = {
+                dashboard: ['Dashboard Eksekutif', 'Ringkasan metrik rekrutmen & seleksi Guru/Tendik secara real-time'],
+                lowongan: ['Manajemen Lowongan & Formasi', 'Kelola kuota, tenggat pendaftaran, dan status kebutuhan unit'],
+                pelamar: ['Pipeline Pelamar & Seleksi', 'Evaluasi kandidat dengan pembobotan otomatis & perubahan tahap cepat'],
+                laporan: ['Laporan Rekapitulasi', 'Peringkat akhir kandidat siap cetak dan ekspor CSV/JSON']
+            };
+            document.getElementById('page-title').textContent = meta[tab][0];
+            document.getElementById('page-subtitle').textContent = meta[tab][1];
+
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('sidebar-backdrop').classList.add('hidden');
+            }
+            refreshAll();
+        }
+
+        function changeLevel(lvl) {
+            currentLevel = lvl;
+            document.querySelectorAll('.lvl-btn').forEach(btn => {
+                if (btn.dataset.lvl === lvl) {
+                    btn.className = 'lvl-btn px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium transition-colors bg-white dark:bg-[#2A2F2C] text-forest-700 dark:text-forest-100 border border-[#D8DCD8] dark:border-[#3A423E]';
+                } else {
+                    btn.className = 'lvl-btn px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium transition-colors text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 border border-transparent';
+                }
+            });
+            refreshAll();
+            showToast(`Filter jenjang: ${lvl === 'ALL' ? 'Semua Jenjang' : lvl}`);
+        }
+
+        // --- 3. PERHITUNGAN SKOR & REKOMENDASI ---
+        function calcFinalScore(a) {
+            return (Number(a.adm) * 0.20) + (Number(a.tes) * 0.25) + (Number(a.micro) * 0.35) + (Number(a.wwc) * 0.20);
+        }
+
+        function getRecommendation(score) {
+            if (score >= 80) return { label: 'Lulus', cls: 'bg-forest-50 text-forest-700 border-forest-200 dark:bg-forest-800/30 dark:text-forest-100 dark:border-forest-700/50' };
+            if (score >= 65) return { label: 'Cadangan', cls: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-200 dark:border-amber-700/40' };
+            return { label: 'Ditolak', cls: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-200 dark:border-rose-700/40' };
+        }
+
+        function getLevelBadge(lvl) {
+            const map = {
+                SD: 'bg-neutral-100 text-neutral-700 border-neutral-200 dark:bg-[#222624] dark:text-neutral-300 dark:border-[#303633]',
+                SMP: 'bg-forest-50 text-forest-700 border-forest-100 dark:bg-forest-800/30 dark:text-forest-100 dark:border-forest-700/40',
+                SMA: 'bg-neutral-800 text-white border-neutral-800 dark:bg-neutral-200 dark:text-neutral-900 dark:border-neutral-200'
+            };
+            return `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold border ${map[lvl] || map.SD}">${lvl}</span>`;
+        }
+
+        function getJobById(id) {
+            return appData.jobs.find(j => j.id === id) || { title: 'Formasi Tidak Ditemukan', level: 'SD' };
+        }
+
+        function getFilteredJobs() {
+            if (currentLevel === 'ALL') return appData.jobs;
+            return appData.jobs.filter(j => j.level === currentLevel);
+        }
+
+        function getFilteredApplicants() {
+            if (currentLevel === 'ALL') return appData.applicants;
+            return appData.applicants.filter(a => getJobById(a.jobId).level === currentLevel);
+        }
+
+        // --- 4. RENDER DASHBOARD ---
+        function renderDashboard() {
+            const jobs = getFilteredJobs();
+            const activeJobs = jobs.filter(j => j.status === 'Aktif');
+            const totalQuota = activeJobs.reduce((acc, j) => acc + Number(j.quota), 0);
+
+            const apps = getFilteredApplicants();
+            const avgScore = apps.length ? (apps.reduce((acc, a) => acc + calcFinalScore(a), 0) / apps.length).toFixed(1) : '0.0';
+            const interviewCount = apps.filter(a => a.stage === 'Wawancara' || a.stage === 'Microteaching').length;
+            const acceptedCount = apps.filter(a => a.stage === 'Diterima').length;
+
+            document.getElementById('kpi-lowongan').textContent = activeJobs.length;
+            document.getElementById('kpi-lowongan-sub').textContent = `${totalQuota} total kuota formasi`;
+            document.getElementById('kpi-pelamar').textContent = apps.length;
+            document.getElementById('kpi-pelamar-sub').textContent = `Rata-rata skor: ${avgScore}`;
+            document.getElementById('kpi-tahap-lanjut').textContent = interviewCount;
+            document.getElementById('kpi-diterima').textContent = acceptedCount;
+            document.getElementById('workflow-level-badge').textContent = currentLevel === 'ALL' ? 'Semua Jenjang' : `Jenjang ${currentLevel}`;
+
+            // Render Workflow 6 Tahap
+            const wfContainer = document.getElementById('workflow-steps');
+            const stageCounts = {
+                '01': activeJobs.length + ' Formasi',
+                '02': activeJobs.length + ' Tayang',
+                '03': apps.filter(a => a.stage === 'Seleksi Administrasi').length + ' Orang',
+                '04': apps.filter(a => a.stage === 'Tes Kompetensi' || a.stage === 'Microteaching').length + ' Orang',
+                '05': apps.filter(a => a.stage === 'Wawancara').length + ' Orang',
+                '06': acceptedCount + ' Diterima'
+            };
+
+            wfContainer.innerHTML = WORKFLOW_STEPS.map(step => `
+                <div class="p-3 rounded-lg border border-[#E2E5E2] dark:border-[#252A27] bg-[#F7F8F6] dark:bg-[#141715] flex flex-col justify-between gap-2">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[11px] font-bold text-forest-700 dark:text-forest-100 tabular-nums">${step.num}</span>
+                            <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white dark:bg-[#1E2220] border border-[#E2E5E2] dark:border-[#2A2F2C] text-neutral-600 dark:text-neutral-300 tabular-nums">${stageCounts[step.num]}</span>
+                        </div>
+                        <div class="text-xs font-semibold text-neutral-900 dark:text-neutral-100">${step.title}</div>
+                        <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 leading-snug">${step.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            renderCharts();
+        }
+
+        function renderCharts() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#A3ACA6' : '#525854';
+            const gridColor = isDark ? '#252A27' : '#EAECE9';
+            const apps = getFilteredApplicants();
+
+            // Chart 1: Distribusi Pelamar per Tahap
+            const stageData = STAGES.map(st => apps.filter(a => a.stage === st).length);
+            const ctx1 = document.getElementById('stageChart').getContext('2d');
+            if (stageChart) stageChart.destroy();
+            stageChart = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['Adm.', 'Tes', 'Micro.', 'Wawancara', 'Diterima', 'Ditolak'],
+                    datasets: [{
+                        label: 'Jumlah Pelamar',
+                        data: stageData,
+                        backgroundColor: ['#6B7280', '#4B5563', '#D97706', '#2D6A4F', '#1B4332', '#BE123C'],
+                        borderRadius: 6,
+                        maxBarThickness: 38
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, color: textColor, font: { family: 'Inter', size: 11 } },
+                            grid: { color: gridColor }
+                        },
+                        x: {
+                            ticks: { color: textColor, font: { family: 'Inter', size: 11 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Komposisi Pelamar per Jenjang
+            const allApps = appData.applicants;
+            const lvlData = ['SD', 'SMP', 'SMA'].map(lvl => allApps.filter(a => getJobById(a.jobId).level === lvl).length);
+            const ctx2 = document.getElementById('levelChart').getContext('2d');
+            if (levelChart) levelChart.destroy();
+            levelChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['SD', 'SMP', 'SMA'],
+                    datasets: [{
+                        data: lvlData,
+                        backgroundColor: ['#9CA3AF', '#2D6A4F', '#1F2937'],
+                        borderWidth: 1,
+                        borderColor: isDark ? '#191C1A' : '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '64%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: textColor, boxWidth: 12, font: { family: 'Inter', size: 12 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- 5. RENDER LOWONGAN ---
+        function renderJobsTable() {
+            const tbody = document.getElementById('jobs-table-body');
+            const jobs = getFilteredJobs();
+
+            if (!jobs.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-neutral-400">Belum ada formasi untuk jenjang ini.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = jobs.map(j => {
+                const count = appData.applicants.filter(a => a.jobId === j.id).length;
+                const statusCls = j.status === 'Aktif'
+                    ? 'bg-forest-50 text-forest-700 border-forest-200 dark:bg-forest-800/30 dark:text-forest-100 dark:border-forest-700/40'
+                    : 'bg-neutral-100 text-neutral-600 border-neutral-200 dark:bg-[#222624] dark:text-neutral-400 dark:border-[#303633]';
+
+                return `
+                    <tr class="hover:bg-[#F7F8F6] dark:hover:bg-[#1E2220] transition-colors">
+                        <td class="py-3 px-4 font-medium text-neutral-900 dark:text-neutral-100">${j.title}</td>
+                        <td class="py-3 px-4">${getLevelBadge(j.level)}</td>
+                        <td class="py-3 px-4 text-center tabular-nums font-semibold">${j.quota}</td>
+                        <td class="py-3 px-4 text-center tabular-nums text-neutral-600 dark:text-neutral-300">${count}</td>
+                        <td class="py-3 px-4 tabular-nums text-xs text-neutral-500 dark:text-neutral-400">${j.deadline}</td>
+                        <td class="py-3 px-4"><span class="inline-flex px-2 py-0.5 rounded text-xs font-medium border ${statusCls}">${j.status}</span></td>
+                        <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+                            <button onclick="openJobModal(${j.id})" class="px-2 py-1 rounded text-xs border border-[#E2E5E2] dark:border-[#2C322F] text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#262B28]">Edit</button>
+                            <button onclick="deleteJob(${j.id})" class="px-2 py-1 rounded text-xs border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20">Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- 6. RENDER PELAMAR ---
+        function renderApplicantsTable() {
+            const tbody = document.getElementById('applicants-table-body');
+            const query = document.getElementById('search-applicant').value.toLowerCase();
+            const stageFilter = document.getElementById('filter-stage').value;
+
+            const list = getFilteredApplicants().filter(a => {
+                const job = getJobById(a.jobId);
+                const matchText = a.name.toLowerCase().includes(query) || a.email.toLowerCase().includes(query) || job.title.toLowerCase().includes(query);
+                const matchStage = stageFilter === 'ALL' || a.stage === stageFilter;
+                return matchText && matchStage;
+            });
+
+            document.getElementById('applicant-count-label').textContent = `Menampilkan ${list.length} pelamar`;
+
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-neutral-400">Tidak ada pelamar yang sesuai filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(a => {
+                const job = getJobById(a.jobId);
+                const score = calcFinalScore(a);
+                const rec = getRecommendation(score);
+
+                return `
+                    <tr class="hover:bg-[#F7F8F6] dark:hover:bg-[#1E2220] transition-colors">
+                        <td class="py-3 px-4">
+                            <div class="font-medium text-neutral-900 dark:text-neutral-100">${a.name}</div>
+                            <div class="text-xs text-neutral-500 dark:text-neutral-400">${a.email}</div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <div class="text-xs font-medium text-neutral-800 dark:text-neutral-200 mb-1">${job.title}</div>
+                            ${getLevelBadge(job.level)}
+                        </td>
+                        <td class="py-3 px-4">
+                            <select onchange="quickChangeStage(${a.id}, this.value)" class="px-2 py-1 text-xs rounded-md border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-800 dark:text-neutral-200 focus:outline-none focus:border-forest-600">
+                                ${STAGES.map(st => `<option value="${st}" ${st === a.stage ? 'selected' : ''}>${st}</option>`).join('')}
+                            </select>
+                        </td>
+                        <td class="py-3 px-4 text-right font-bold tabular-nums text-neutral-900 dark:text-neutral-100">${score.toFixed(1)}</td>
+                        <td class="py-3 px-4">
+                            <span class="inline-flex px-2 py-0.5 rounded text-xs font-semibold border ${rec.cls}">${rec.label}</span>
+                        </td>
+                        <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+                            <button onclick="openApplicantModal(${a.id})" class="px-2.5 py-1 rounded text-xs font-medium border border-forest-200 dark:border-forest-700/50 text-forest-700 dark:text-forest-100 bg-forest-50 dark:bg-forest-800/30 hover:bg-forest-100">Nilai / Detail</button>
+                            <button onclick="deleteApplicant(${a.id})" class="px-2 py-1 rounded text-xs border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20">Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- 7. RENDER LAPORAN REKAPITULASI ---
+        function renderReportTable() {
+            const tbody = document.getElementById('report-table-body');
+            const list = [...getFilteredApplicants()]
+                .map(a => ({ ...a, finalScore: calcFinalScore(a), job: getJobById(a.jobId) }))
+                .sort((a, b) => b.finalScore - a.finalScore);
+
+            document.getElementById('print-meta').textContent = `Filter Jenjang: ${currentLevel === 'ALL' ? 'Semua Jenjang (SD, SMP, SMA)' : currentLevel} • Tanggal Cetak: ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-neutral-400">Belum ada data kandidat untuk dilaporkan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map((a, idx) => {
+                const rec = getRecommendation(a.finalScore);
+                return `
+                    <tr class="hover:bg-[#F7F8F6] dark:hover:bg-[#1E2220] transition-colors">
+                        <td class="py-3 px-4 text-center font-bold tabular-nums text-neutral-500">#${idx + 1}</td>
+                        <td class="py-3 px-4 font-medium text-neutral-900 dark:text-neutral-100">${a.name}</td>
+                        <td class="py-3 px-4 text-xs text-neutral-600 dark:text-neutral-300">${a.job.title}</td>
+                        <td class="py-3 px-4 text-center">${getLevelBadge(a.job.level)}</td>
+                        <td class="py-3 px-4 text-right tabular-nums">${a.adm}</td>
+                        <td class="py-3 px-4 text-right tabular-nums">${a.tes}</td>
+                        <td class="py-3 px-4 text-right tabular-nums">${a.micro}</td>
+                        <td class="py-3 px-4 text-right tabular-nums">${a.wwc}</td>
+                        <td class="py-3 px-4 text-right font-bold tabular-nums text-neutral-900 dark:text-neutral-100">${a.finalScore.toFixed(1)}</td>
+                        <td class="py-3 px-4"><span class="inline-flex px-2 py-0.5 rounded text-xs font-semibold border ${rec.cls}">${rec.label}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- 8. CRUD ACTIONS & MODALS ---
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // Jobs CRUD
+        function openJobModal(id = null) {
+            document.getElementById('form-job').reset();
+            if (id) {
+                const j = appData.jobs.find(x => x.id === id);
+                if (!j) return;
+                document.getElementById('modal-job-title').textContent = 'Edit Formasi';
+                document.getElementById('job-id').value = j.id;
+                document.getElementById('job-title').value = j.title;
+                document.getElementById('job-level').value = j.level;
+                document.getElementById('job-quota').value = j.quota;
+                document.getElementById('job-deadline').value = j.deadline;
+                document.getElementById('job-status').value = j.status;
+            } else {
+                document.getElementById('modal-job-title').textContent = 'Tambah Formasi Baru';
+                document.getElementById('job-id').value = '';
+                document.getElementById('job-level').value = currentLevel === 'ALL' ? 'SD' : currentLevel;
+                document.getElementById('job-deadline').value = '2026-01-31';
+            }
+            openModal('modal-job');
+        }
+
+        function saveJob(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('job-id').value;
+            const payload = {
+                id: idVal ? Number(idVal) : Date.now(),
+                title: document.getElementById('job-title').value.trim(),
+                level: document.getElementById('job-level').value,
+                quota: Number(document.getElementById('job-quota').value),
+                deadline: document.getElementById('job-deadline').value,
+                status: document.getElementById('job-status').value
+            };
+
+            if (idVal) {
+                const idx = appData.jobs.findIndex(j => j.id === Number(idVal));
+                if (idx !== -1) appData.jobs[idx] = payload;
+                showToast('Formasi berhasil diperbarui.');
+            } else {
+                appData.jobs.unshift(payload);
+                showToast('Formasi baru ditambahkan.');
+            }
+            saveData();
+            closeModal('modal-job');
+            refreshAll();
+        }
+
+        function deleteJob(id) {
+            appData.jobs = appData.jobs.filter(j => j.id !== id);
+            appData.applicants = appData.applicants.filter(a => a.jobId !== id);
+            saveData();
+            refreshAll();
+            showToast('Formasi dan pelamar terkait telah dihapus.');
+        }
+
+        // Applicants CRUD
+        function openApplicantModal(id = null) {
+            document.getElementById('form-applicant').reset();
+            const jobSelect = document.getElementById('app-job');
+            jobSelect.innerHTML = appData.jobs.map(j => `<option value="${j.id}">[${j.level}] ${j.title}</option>`).join('');
+
+            if (id) {
+                const a = appData.applicants.find(x => x.id === id);
+                if (!a) return;
+                document.getElementById('modal-applicant-title').textContent = 'Detail & Penilaian Pelamar';
+                document.getElementById('app-id').value = a.id;
+                document.getElementById('app-name').value = a.name;
+                document.getElementById('app-email').value = a.email;
+                document.getElementById('app-job').value = a.jobId;
+                document.getElementById('app-stage').value = a.stage;
+                document.getElementById('score-adm').value = a.adm;
+                document.getElementById('score-tes').value = a.tes;
+                document.getElementById('score-micro').value = a.micro;
+                document.getElementById('score-wwc').value = a.wwc;
+                document.getElementById('app-notes').value = a.notes || '';
+            } else {
+                document.getElementById('modal-applicant-title').textContent = 'Tambah Pelamar Baru';
+                document.getElementById('app-id').value = '';
+                document.getElementById('score-adm').value = 80;
+                document.getElementById('score-tes').value = 80;
+                document.getElementById('score-micro').value = 80;
+                document.getElementById('score-wwc').value = 80;
+            }
+            updateLiveScorePreview();
+            openModal('modal-applicant');
+        }
+
+        function updateLiveScorePreview() {
+            const temp = {
+                adm: document.getElementById('score-adm').value || 0,
+                tes: document.getElementById('score-tes').value || 0,
+                micro: document.getElementById('score-micro').value || 0,
+                wwc: document.getElementById('score-wwc').value || 0
+            };
+            const score = calcFinalScore(temp);
+            const rec = getRecommendation(score);
+            document.getElementById('live-final-score').textContent = score.toFixed(1);
+            document.getElementById('live-recommendation').innerHTML = `<span class="inline-flex px-2.5 py-0.5 rounded text-xs font-semibold border ${rec.cls}">${rec.label}</span>`;
+        }
+
+        function saveApplicant(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('app-id').value;
+            const payload = {
+                id: idVal ? Number(idVal) : Date.now(),
+                name: document.getElementById('app-name').value.trim(),
+                email: document.getElementById('app-email').value.trim(),
+                jobId: Number(document.getElementById('app-job').value),
+                stage: document.getElementById('app-stage').value,
+                adm: Number(document.getElementById('score-adm').value),
+                tes: Number(document.getElementById('score-tes').value),
+                micro: Number(document.getElementById('score-micro').value),
+                wwc: Number(document.getElementById('score-wwc').value),
+                notes: document.getElementById('app-notes').value.trim()
+            };
+
+            if (idVal) {
+                const idx = appData.applicants.findIndex(a => a.id === Number(idVal));
+                if (idx !== -1) appData.applicants[idx] = payload;
+                showToast('Data dan nilai pelamar berhasil diperbarui.');
+            } else {
+                appData.applicants.unshift(payload);
+                showToast('Pelamar baru berhasil ditambahkan.');
+            }
+            saveData();
+            closeModal('modal-applicant');
+            refreshAll();
+        }
+
+        function quickChangeStage(id, newStage) {
+            const a = appData.applicants.find(x => x.id === id);
+            if (!a) return;
+            a.stage = newStage;
+            saveData();
+            refreshAll();
+            showToast(`Tahap ${a.name} diubah ke ${newStage}.`);
+        }
+
+        function deleteApplicant(id) {
+            appData.applicants = appData.applicants.filter(a => a.id !== id);
+            saveData();
+            refreshAll();
+            showToast('Data pelamar dihapus.');
+        }
+
+        // --- 9. EXPORT & PRINT ---
+        function exportCSV() {
+            const list = [...getFilteredApplicants()]
+                .map(a => ({ ...a, finalScore: calcFinalScore(a), job: getJobById(a.jobId) }))
+                .sort((a, b) => b.finalScore - a.finalScore);
+
+            const headers = ['Rank', 'Nama', 'Email', 'Formasi', 'Jenjang', 'Tahap', 'Adm(20%)', 'Tes(25%)', 'Micro(35%)', 'Wawancara(20%)', 'Skor Akhir', 'Rekomendasi'];
+            const rows = list.map((a, i) => [
+                i + 1,
+                `"${a.name}"`,
+                a.email,
+                `"${a.job.title}"`,
+                a.job.level,
+                a.stage,
+                a.adm,
+                a.tes,
+                a.micro,
+                a.wwc,
+                a.finalScore.toFixed(1),
+                getRecommendation(a.finalScore).label
+            ]);
+
+            const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            downloadFile(csv, `rekap_rekrutmen_${currentLevel.toLowerCase()}.csv`, 'text/csv;charset=utf-8;');
+            showToast('Laporan CSV berhasil diekspor.');
+        }
+
+        function exportJSON() {
+            const data = {
+                exportedAt: new Date().toISOString(),
+                levelFilter: currentLevel,
+                jobs: getFilteredJobs(),
+                applicants: getFilteredApplicants().map(a => ({
+                    ...a,
+                    finalScore: Number(calcFinalScore(a).toFixed(1)),
+                    recommendation: getRecommendation(calcFinalScore(a)).label
+                }))
+            };
+            downloadFile(JSON.stringify(data, null, 2), `rekap_rekrutmen_${currentLevel.toLowerCase()}.json`, 'application/json');
+            showToast('Laporan JSON berhasil diekspor.');
+        }
+
+        function downloadFile(content, filename, mime) {
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        // --- 10. TOAST & INIT ---
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = 'pointer-events-auto px-4 py-2.5 rounded-lg text-xs font-medium bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 border border-neutral-700 dark:border-neutral-300 transition-opacity duration-200';
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 220);
+            }, 2600);
+        }
+
+        function refreshAll() {
+            renderDashboard();
+            renderJobsTable();
+            renderApplicantsTable();
+            renderReportTable();
+            lucide.createIcons();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            refreshAll();
+        });
+    </script>
+</body>
+</html>
