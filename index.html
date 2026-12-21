@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIM SDM Pendidikan — Rekrutmen & Seleksi Guru/Tendik</title>
+    <title>SIM SDM Rekrutmen — MA Nurul Ilmi</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js CDN -->
@@ -28,11 +28,12 @@
                             light: '#F7F8F6',
                             card: '#FFFFFF',
                             dark: '#111312',
-                            darkcard: '#191C1A',
+                            darkcard: '#181B19',
                         },
                         forest: {
                             50: '#EDF5F0',
                             100: '#D8EAE0',
+                            200: '#B6D6C5',
                             500: '#3B8263',
                             600: '#2D6A4F',
                             700: '#23533E',
@@ -57,7 +58,6 @@
         .tabular-nums {
             font-variant-numeric: tabular-nums;
         }
-        /* Minimalist scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -72,31 +72,30 @@
         .dark ::-webkit-scrollbar-thumb {
             background: #2E3431;
         }
-        /* Print styles for Executive Report */
         @media print {
             body {
                 background: #FFFFFF !important;
                 color: #000000 !important;
             }
-            aside, header, .no-print, #toast-container {
+            aside, header, .no-print, #toast-container, #login-view {
                 display: none !important;
             }
             main {
                 margin: 0 !important;
                 padding: 0 !important;
-                overflow: visible !important;
+                max-width: 100% !important;
             }
-            .tab-section {
+            .admin-tab, .applicant-tab {
                 display: none !important;
             }
-            #tab-laporan {
+            #admin-tab-laporan {
+                display: block !important;
+            }
+            .print-only {
                 display: block !important;
             }
             .print-border {
                 border: 1px solid #d1d5db !important;
-            }
-            .print-only {
-                display: block !important;
             }
         }
         .print-only {
@@ -104,328 +103,565 @@
         }
     </style>
 </head>
-<body class="antialiased transition-colors duration-200">
+<body class="antialiased transition-colors duration-200 min-h-screen">
 
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <div class="flex min-h-screen w-full">
-        <!-- Mobile Sidebar Backdrop -->
-        <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden"></div>
+    <!-- ===================================================================== -->
+    <!-- 1. HALAMAN GERBANG MASUK (LOGIN / ROLE SWITCHER)                      -->
+    <!-- ===================================================================== -->
+    <div id="login-view" class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+        <!-- Top Right Theme Toggle -->
+        <div class="fixed top-4 right-4 z-10">
+            <button onclick="toggleDarkMode()" title="Ganti Tema Terang/Gelap" class="p-2.5 rounded-lg bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-[#222624] transition-colors">
+                <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+            </button>
+        </div>
 
-        <!-- SIDEBAR -->
-        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white dark:bg-[#151816] border-r border-[#E2E5E2] dark:border-[#252A27] flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen shrink-0">
-            <!-- Brand Header -->
+        <div class="w-full max-w-4xl space-y-6">
+            <!-- Brand Identity -->
+            <div class="text-center space-y-2">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-forest-600 text-white mb-1">
+                    <i data-lucide="book-open" class="w-6 h-6"></i>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">MA Nurul Ilmi</h1>
+                <p class="text-sm text-neutral-500 dark:text-neutral-400">Sistem Informasi Manajemen SDM — Rekrutmen & Seleksi Guru / Tendik</p>
+            </div>
+
+            <!-- Two Role Access Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                
+                <!-- CARD A: PORTAL PELAMAR -->
+                <div class="bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl p-6 flex flex-col justify-between space-y-5">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-forest-50 dark:bg-forest-800/30 text-forest-700 dark:text-forest-100 border border-forest-100 dark:border-forest-700/40">
+                                <i data-lucide="user" class="w-3.5 h-3.5"></i> Portal Pelamar
+                            </span>
+                            <span class="text-[11px] text-neutral-400">Akses Terbatas</span>
+                        </div>
+                        <h2 class="text-lg font-semibold text-neutral-900 dark:text-neutral-100">Masuk / Daftar Pelamar</h2>
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">Lihat lowongan aktif, kirim lamaran, dan pantau status progres seleksi Anda secara pribadi.</p>
+
+                        <!-- Sub-toggle Masuk vs Daftar -->
+                        <div class="flex p-1 mt-4 rounded-lg bg-[#F2F4F1] dark:bg-[#111312] border border-[#E2E5E2] dark:border-[#272C29]">
+                            <button type="button" id="tab-auth-login" onclick="switchApplicantAuthMode('login')" class="flex-1 py-1.5 rounded-md text-xs font-medium bg-white dark:bg-[#222624] text-neutral-900 dark:text-neutral-100 border border-[#D8DCD8] dark:border-[#343B37]">Masuk Akun</button>
+                            <button type="button" id="tab-auth-register" onclick="switchApplicantAuthMode('register')" class="flex-1 py-1.5 rounded-md text-xs font-medium text-neutral-500 dark:text-neutral-400 border border-transparent">Daftar Baru</button>
+                        </div>
+
+                        <!-- Form Login Pelamar -->
+                        <form id="form-applicant-login" onsubmit="handleApplicantLogin(event)" class="mt-4 space-y-3">
+                            <div>
+                                <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Email Pelamar</label>
+                                <input type="email" id="pel-login-email" required placeholder="ahmad.fauzi@mail.id" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                            </div>
+                            <button type="submit" class="w-full py-2.5 rounded-lg text-sm font-medium bg-forest-600 hover:bg-forest-700 text-white transition-colors flex items-center justify-center gap-2">
+                                <span>Masuk ke Portal Pelamar</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </form>
+
+                        <!-- Form Register Pelamar -->
+                        <form id="form-applicant-register" onsubmit="handleApplicantRegister(event)" class="mt-4 space-y-3 hidden">
+                            <div>
+                                <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Nama Lengkap & Gelar</label>
+                                <input type="text" id="pel-reg-name" required placeholder="Contoh: Rina Sari, S.Pd." class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Email Aktif</label>
+                                    <input type="email" id="pel-reg-email" required placeholder="rina@mail.id" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">No. HP / WA</label>
+                                    <input type="text" id="pel-reg-phone" required placeholder="081234567890" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full py-2.5 rounded-lg text-sm font-medium bg-forest-600 hover:bg-forest-700 text-white transition-colors">
+                                Daftar & Masuk Sekarang
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Quick Demo Accounts for Pelamar -->
+                    <div class="pt-4 border-t border-[#E2E5E2] dark:border-[#272C29]">
+                        <div class="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-2">Akses cepat akun demo pelamar:</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="quickFillApplicant('ahmad.fauzi@mail.id')" class="px-2.5 py-1 rounded-md text-xs border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] hover:border-forest-600 text-neutral-700 dark:text-neutral-300 transition-colors">
+                                Ahmad Fauzi (Lulus)
+                            </button>
+                            <button type="button" onclick="quickFillApplicant('siti.rahma@mail.id')" class="px-2.5 py-1 rounded-md text-xs border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] hover:border-forest-600 text-neutral-700 dark:text-neutral-300 transition-colors">
+                                Siti Rahma (Wawancara)
+                            </button>
+                            <button type="button" onclick="quickFillApplicant('dewi.lestari@mail.id')" class="px-2.5 py-1 rounded-md text-xs border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] hover:border-forest-600 text-neutral-700 dark:text-neutral-300 transition-colors">
+                                Dewi Lestari (Microteaching)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD B: PANEL ADMIN / PANITIA SDM -->
+                <div class="bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl p-6 flex flex-col justify-between space-y-5">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-neutral-100 dark:bg-[#222624] text-neutral-700 dark:text-neutral-200 border border-[#E2E5E2] dark:border-[#303633]">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Panel Admin / Panitia
+                            </span>
+                            <span class="text-[11px] text-neutral-400">Akses Penuh</span>
+                        </div>
+                        <h2 class="text-lg font-semibold text-neutral-900 dark:text-neutral-100">Login Panitia SDM</h2>
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">Kelola formasi guru/tendik, evaluasi nilai terbobot otomatis, dan cetak laporan rekapitulasi akhir.</p>
+
+                        <form id="form-admin-login" onsubmit="handleAdminLogin(event)" class="mt-5 space-y-3">
+                            <div>
+                                <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Email Admin</label>
+                                <input type="email" id="admin-email" required placeholder="admin@manurulilmi.sch.id" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Kata Sandi</label>
+                                <input type="password" id="admin-pass" required placeholder="••••••••" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                            </div>
+                            <button type="submit" class="w-full py-2.5 rounded-lg text-sm font-medium bg-neutral-900 hover:bg-neutral-800 dark:bg-neutral-100 dark:hover:bg-neutral-200 text-white dark:text-neutral-900 transition-colors flex items-center justify-center gap-2">
+                                <span>Masuk ke Panel Admin</span>
+                                <i data-lucide="log-in" class="w-4 h-4"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Quick Demo Admin Fill -->
+                    <div class="pt-4 border-t border-[#E2E5E2] dark:border-[#272C29] flex items-center justify-between gap-2">
+                        <div class="text-[11px] text-neutral-500 dark:text-neutral-400 leading-tight">
+                            Demo: <code class="font-mono text-neutral-700 dark:text-neutral-300">admin@manurulilmi.sch.id</code><br>
+                            Sandi: <code class="font-mono text-neutral-700 dark:text-neutral-300">admin123</code>
+                        </div>
+                        <button type="button" onclick="quickFillAdmin()" class="shrink-0 px-3 py-1.5 rounded-md text-xs font-medium border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] hover:border-forest-600 text-neutral-700 dark:text-neutral-300 transition-colors">
+                            Isi Cepat
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. PANEL KHUSUS PELAMAR (AKSES TERBATAS)                              -->
+    <!-- ===================================================================== -->
+    <div id="applicant-app" class="hidden min-h-screen flex flex-col">
+        <!-- Top Bar Pelamar -->
+        <header class="sticky top-0 z-20 h-16 bg-white/95 dark:bg-[#151816]/95 backdrop-blur border-b border-[#E2E5E2] dark:border-[#252A27] px-4 sm:px-6 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-forest-600 text-white flex items-center justify-center shrink-0">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0 leading-tight">
+                    <div class="font-bold text-sm text-neutral-900 dark:text-neutral-100 truncate">Portal Pelamar — MA Nurul Ilmi</div>
+                    <div id="pel-header-user" class="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">Akun Pelamar</div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="toggleDarkMode()" title="Ganti Tema" class="p-2 rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#222624]">
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                </button>
+                <button onclick="logout()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#E2E5E2] dark:border-[#2C322F] text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-[#222624]">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span>Keluar</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Sub-Navigasi Pelamar -->
+        <div class="bg-white dark:bg-[#151816] border-b border-[#E2E5E2] dark:border-[#252A27] px-4 sm:px-6">
+            <div class="max-w-5xl mx-auto flex gap-1 overflow-x-auto py-2">
+                <button onclick="switchApplicantTab('beranda')" data-ptab="beranda" class="ptab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap bg-forest-50 dark:bg-forest-800/30 text-forest-700 dark:text-forest-100 border border-forest-100 dark:border-forest-700/40">
+                    Beranda Pelamar
+                </button>
+                <button onclick="switchApplicantTab('lowongan')" data-ptab="lowongan" class="ptab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-[#1E2220] border border-transparent">
+                    Lowongan Aktif
+                </button>
+                <button onclick="switchApplicantTab('lamaran')" data-ptab="lamaran" class="ptab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-[#1E2220] border border-transparent">
+                    Lamaran Saya & Pengumuman
+                </button>
+            </div>
+        </div>
+
+        <!-- Konten Utama Pelamar -->
+        <main class="flex-1 p-4 sm:p-6 max-w-5xl w-full mx-auto space-y-6">
+            
+            <!-- TAB P1: BERANDA PELAMAR -->
+            <section id="pel-tab-beranda" class="applicant-tab space-y-5">
+                <div class="bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                        <div>
+                            <h2 id="pel-welcome-title" class="text-lg font-semibold text-neutral-900 dark:text-neutral-100">Selamat Datang</h2>
+                            <p class="text-xs text-neutral-500 dark:text-neutral-400">Ringkasan status lamaran aktif dan tahapan seleksi Anda di MA Nurul Ilmi.</p>
+                        </div>
+                        <button onclick="switchApplicantTab('lowongan')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-forest-600 hover:bg-forest-700 text-white self-start sm:self-auto">
+                            <i data-lucide="search" class="w-3.5 h-3.5"></i> Lihat Lowongan
+                        </button>
+                    </div>
+
+                    <div id="pel-home-status-card">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Jadwal Seleksi Mendatang -->
+                <div class="bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl p-5">
+                    <div class="flex items-center gap-2 mb-4">
+                        <i data-lucide="calendar" class="w-4 h-4 text-forest-600"></i>
+                        <h3 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Jadwal Seleksi Mendatang MA Nurul Ilmi</h3>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="p-3.5 rounded-lg bg-[#F7F8F6] dark:bg-[#131614] border border-[#E2E5E2] dark:border-[#252A27]">
+                            <div class="font-semibold text-forest-700 dark:text-forest-100 mb-1">24 Desember 2026</div>
+                            <div class="font-medium text-neutral-800 dark:text-neutral-200">Tes Tulis & Kompetensi</div>
+                            <div class="text-neutral-500 mt-1">Aula Utama Lt. 2 • 08.00 WIB</div>
+                        </div>
+                        <div class="p-3.5 rounded-lg bg-[#F7F8F6] dark:bg-[#131614] border border-[#E2E5E2] dark:border-[#252A27]">
+                            <div class="font-semibold text-forest-700 dark:text-forest-100 mb-1">28 Desember 2026</div>
+                            <div class="font-medium text-neutral-800 dark:text-neutral-200">Microteaching (Praktik Ajar)</div>
+                            <div class="text-neutral-500 mt-1">Ruang Kelas XI • 08.30 WIB</div>
+                        </div>
+                        <div class="p-3.5 rounded-lg bg-[#F7F8F6] dark:bg-[#131614] border border-[#E2E5E2] dark:border-[#252A27]">
+                            <div class="font-semibold text-forest-700 dark:text-forest-100 mb-1">30 Desember 2026</div>
+                            <div class="font-medium text-neutral-800 dark:text-neutral-200">Wawancara & Pengumuman SK</div>
+                            <div class="text-neutral-500 mt-1">Ruang Kepala Madrasah • 09.00 WIB</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB P2: LOWONGAN AKTIF -->
+            <section id="pel-tab-lowongan" class="applicant-tab hidden space-y-5">
+                <div>
+                    <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">Formasi Guru & Tendik yang Dibuka</h2>
+                    <p class="text-xs text-neutral-500 dark:text-neutral-400">Pilih formasi yang sesuai dengan kualifikasi akademik Anda dan kirim lamaran secara online.</p>
+                </div>
+                <div id="pel-jobs-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Rendered via JS -->
+                </div>
+            </section>
+
+            <!-- TAB P3: LAMARAN SAYA & PENGUMUMAN -->
+            <section id="pel-tab-lamaran" class="applicant-tab hidden space-y-5">
+                <div>
+                    <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">Lamaran Saya & Pengumuman Resmi</h2>
+                    <p class="text-xs text-neutral-500 dark:text-neutral-400">Data ini bersifat pribadi. Anda hanya dapat melihat status dan hasil akhir milik akun Anda sendiri.</p>
+                </div>
+                <div id="pel-my-applications" class="space-y-4">
+                    <!-- Rendered via JS -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 3. PANEL KHUSUS ADMIN / PANITIA SDM (AKSES PENUH)                     -->
+    <!-- ===================================================================== -->
+    <div id="admin-app" class="hidden min-h-screen flex w-full">
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="admin-sidebar-backdrop" onclick="toggleAdminSidebar()" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden"></div>
+
+        <!-- SIDEBAR ADMIN -->
+        <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white dark:bg-[#151816] border-r border-[#E2E5E2] dark:border-[#252A27] flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen shrink-0">
+            <!-- Brand -->
             <div class="h-16 px-5 flex items-center justify-between border-b border-[#E2E5E2] dark:border-[#252A27]">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-forest-600 text-white flex items-center justify-center">
-                        <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
                     </div>
                     <div class="leading-tight">
-                        <div class="font-bold text-sm tracking-tight text-neutral-900 dark:text-neutral-100">SIM SDM</div>
-                        <div class="text-[11px] text-neutral-500 dark:text-neutral-400">Rekrutmen Terpadu</div>
+                        <div class="font-bold text-sm tracking-tight text-neutral-900 dark:text-neutral-100">MA Nurul Ilmi</div>
+                        <div class="text-[11px] text-neutral-500 dark:text-neutral-400">Panel Admin SDM</div>
                     </div>
                 </div>
-                <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800">
+                <button onclick="toggleAdminSidebar()" class="lg:hidden p-1.5 rounded-lg text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
 
-            <!-- Navigation Links -->
+            <!-- Nav Links -->
             <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
-                <div class="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">Menu Utama</div>
-                
-                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors bg-forest-50 dark:bg-forest-800/30 text-forest-700 dark:text-forest-100 border border-forest-100 dark:border-forest-700/40">
+                <div class="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">Menu Panitia SDM</div>
+
+                <button onclick="switchAdminTab('dashboard')" data-atab="dashboard" class="atab-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium bg-forest-50 dark:bg-forest-800/30 text-forest-700 dark:text-forest-100 border border-forest-100 dark:border-forest-700/40">
                     <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
                     <span>Dashboard Eksekutif</span>
                 </button>
-
-                <button onclick="switchTab('lowongan')" data-tab="lowongan" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#1E2220] border border-transparent">
+                <button onclick="switchAdminTab('formasi')" data-atab="formasi" class="atab-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#1E2220] border border-transparent">
                     <i data-lucide="briefcase" class="w-4 h-4"></i>
-                    <span>Lowongan & Formasi</span>
+                    <span>Manajemen Formasi</span>
                 </button>
-
-                <button onclick="switchTab('pelamar')" data-tab="pelamar" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#1E2220] border border-transparent">
+                <button onclick="switchAdminTab('pipeline')" data-atab="pipeline" class="atab-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#1E2220] border border-transparent">
                     <i data-lucide="users" class="w-4 h-4"></i>
-                    <span>Pipeline & Seleksi</span>
+                    <span>Pipeline & Penilaian</span>
                 </button>
-
-                <button onclick="switchTab('laporan')" data-tab="laporan" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#1E2220] border border-transparent">
+                <button onclick="switchAdminTab('laporan')" data-atab="laporan" class="atab-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#1E2220] border border-transparent">
                     <i data-lucide="file-bar-chart-2" class="w-4 h-4"></i>
                     <span>Laporan Rekapitulasi</span>
                 </button>
 
                 <div class="pt-4 mt-4 border-t border-[#E2E5E2] dark:border-[#252A27]">
-                    <div class="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">Utilitas</div>
-                    <button onclick="resetDemoData()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-[#1E2220] transition-colors">
+                    <div class="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">Utilitas Data</div>
+                    <button onclick="resetDemoData()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-[#1E2220]">
                         <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                         <span>Reset Data Simulasi</span>
                     </button>
                 </div>
             </nav>
 
-            <!-- Sidebar Footer -->
-            <div class="p-4 border-t border-[#E2E5E2] dark:border-[#252A27]">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <div class="text-xs font-semibold text-neutral-800 dark:text-neutral-200 truncate">Yayasan Nusantara</div>
-                        <div class="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">SD • SMP • SMA Terpadu</div>
-                    </div>
-                    <button onclick="toggleDarkMode()" id="theme-toggle" title="Ganti Tema Terang/Gelap" class="p-2 rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#222624] transition-colors">
-                        <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
-                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
-                    </button>
+            <!-- Footer -->
+            <div class="p-4 border-t border-[#E2E5E2] dark:border-[#252A27] flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="text-xs font-semibold text-neutral-800 dark:text-neutral-200 truncate">Admin Panitia</div>
+                    <div class="text-[11px] text-neutral-500 truncate">admin@manurulilmi.sch.id</div>
                 </div>
+                <button onclick="logout()" title="Keluar" class="p-2 rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#222624]">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
             </div>
         </aside>
 
-        <!-- MAIN CONTENT -->
+        <!-- MAIN AREA ADMIN -->
         <div class="flex-1 flex flex-col min-w-0">
-            <!-- TOP BAR -->
-            <header class="sticky top-0 z-20 h-16 bg-white/90 dark:bg-[#151816]/90 backdrop-blur border-b border-[#E2E5E2] dark:border-[#252A27] px-4 sm:px-6 flex items-center justify-between gap-3">
+            <header class="sticky top-0 z-20 h-16 bg-white/95 dark:bg-[#151816]/95 backdrop-blur border-b border-[#E2E5E2] dark:border-[#252A27] px-4 sm:px-6 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] text-neutral-600 dark:text-neutral-300">
+                    <button onclick="toggleAdminSidebar()" class="lg:hidden p-2 rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] text-neutral-600 dark:text-neutral-300">
                         <i data-lucide="menu" class="w-4 h-4"></i>
                     </button>
                     <div class="min-w-0">
-                        <h1 id="page-title" class="text-base sm:text-lg font-semibold tracking-tight text-neutral-900 dark:text-neutral-100 truncate">Dashboard Eksekutif</h1>
-                        <p id="page-subtitle" class="text-xs text-neutral-500 dark:text-neutral-400 hidden sm:block truncate">Ringkasan metrik rekrutmen & seleksi Guru/Tendik secara real-time</p>
+                        <h1 id="admin-page-title" class="text-base sm:text-lg font-semibold tracking-tight text-neutral-900 dark:text-neutral-100 truncate">Dashboard Eksekutif</h1>
+                        <p id="admin-page-subtitle" class="text-xs text-neutral-500 dark:text-neutral-400 hidden sm:block truncate">Ringkasan metrik rekrutmen Guru & Tenaga Kependidikan MA Nurul Ilmi</p>
                     </div>
                 </div>
 
-                <!-- Level Switcher -->
                 <div class="flex items-center gap-2 shrink-0">
-                    <div id="level-switcher" class="inline-flex items-center p-1 rounded-lg bg-[#EFF1EE] dark:bg-[#1E2220] border border-[#E2E5E2] dark:border-[#2A2F2C]" role="group" aria-label="Filter Jenjang Sekolah">
-                        <button onclick="changeLevel('ALL')" data-lvl="ALL" class="lvl-btn px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium transition-colors bg-white dark:bg-[#2A2F2C] text-forest-700 dark:text-forest-100 border border-[#D8DCD8] dark:border-[#3A423E]">Semua</button>
-                        <button onclick="changeLevel('SD')" data-lvl="SD" class="lvl-btn px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium transition-colors text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 border border-transparent">SD</button>
-                        <button onclick="changeLevel('SMP')" data-lvl="SMP" class="lvl-btn px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium transition-colors text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 border border-transparent">SMP</button>
-                        <button onclick="changeLevel('SMA')" data-lvl="SMA" class="lvl-btn px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium transition-colors text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 border border-transparent">SMA</button>
-                    </div>
+                    <button onclick="toggleDarkMode()" title="Ganti Tema" class="p-2 rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#222624]">
+                        <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                    </button>
+                    <button onclick="logout()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#E2E5E2] dark:border-[#2C322F] text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-[#222624]">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span>Keluar</span>
+                    </button>
                 </div>
             </header>
 
-            <!-- CONTENT VIEWPORT -->
             <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
 
-                <!-- ========================================= -->
-                <!-- TAB 1: DASHBOARD EKSEKUTIF                -->
-                <!-- ========================================= -->
-                <section id="tab-dashboard" class="tab-section space-y-6">
-                    <!-- KPI Cards -->
+                <!-- TAB A1: DASHBOARD EKSEKUTIF -->
+                <section id="admin-tab-dashboard" class="admin-tab space-y-6">
+                    <!-- KPI Grid -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                        <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl p-5">
-                            <div class="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
-                                <span class="text-xs font-medium uppercase tracking-wider">Lowongan Aktif</span>
-                                <i data-lucide="briefcase" class="w-4 h-4 text-forest-600"></i>
-                            </div>
-                            <div id="kpi-lowongan" class="mt-2 text-3xl font-bold tabular-nums text-neutral-900 dark:text-neutral-100">0</div>
-                            <div id="kpi-lowongan-sub" class="mt-1 text-xs text-neutral-500 dark:text-neutral-400 tabular-nums">0 total kuota formasi</div>
-                        </div>
-
-                        <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl p-5">
+                        <div class="bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl p-5">
                             <div class="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
                                 <span class="text-xs font-medium uppercase tracking-wider">Total Pelamar</span>
                                 <i data-lucide="users" class="w-4 h-4 text-forest-600"></i>
                             </div>
-                            <div id="kpi-pelamar" class="mt-2 text-3xl font-bold tabular-nums text-neutral-900 dark:text-neutral-100">0</div>
-                            <div id="kpi-pelamar-sub" class="mt-1 text-xs text-neutral-500 dark:text-neutral-400 tabular-nums">Rata-rata skor: 0.0</div>
+                            <div id="kpi-total-pelamar" class="mt-2 text-3xl font-bold tabular-nums text-neutral-900 dark:text-neutral-100">0</div>
+                            <div id="kpi-avg-score" class="mt-1 text-xs text-neutral-500 tabular-nums">Rata-rata skor: 0.0</div>
                         </div>
 
-                        <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl p-5">
+                        <div class="bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl p-5">
                             <div class="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
-                                <span class="text-xs font-medium uppercase tracking-wider">Wawancara / Microteaching</span>
-                                <i data-lucide="presentation" class="w-4 h-4 text-amber-600 dark:text-amber-400"></i>
+                                <span class="text-xs font-medium uppercase tracking-wider">Formasi Aktif</span>
+                                <i data-lucide="briefcase" class="w-4 h-4 text-forest-600"></i>
                             </div>
-                            <div id="kpi-tahap-lanjut" class="mt-2 text-3xl font-bold tabular-nums text-neutral-900 dark:text-neutral-100">0</div>
-                            <div class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Kandidat dalam evaluasi akhir</div>
+                            <div id="kpi-formasi-aktif" class="mt-2 text-3xl font-bold tabular-nums text-neutral-900 dark:text-neutral-100">0</div>
+                            <div id="kpi-total-kuota" class="mt-1 text-xs text-neutral-500 tabular-nums">0 kuota dibutuhkan</div>
                         </div>
 
-                        <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl p-5">
+                        <div class="bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl p-5">
                             <div class="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
-                                <span class="text-xs font-medium uppercase tracking-wider">Diterima (SK)</span>
+                                <span class="text-xs font-medium uppercase tracking-wider">Dalam Tahap Seleksi</span>
+                                <i data-lucide="clock" class="w-4 h-4 text-amber-600 dark:text-amber-400"></i>
+                            </div>
+                            <div id="kpi-dalam-proses" class="mt-2 text-3xl font-bold tabular-nums text-neutral-900 dark:text-neutral-100">0</div>
+                            <div class="mt-1 text-xs text-neutral-500">Adm., Tes, Microteaching, Wawancara</div>
+                        </div>
+
+                        <div class="bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl p-5">
+                            <div class="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
+                                <span class="text-xs font-medium uppercase tracking-wider">Diterima / Lulus</span>
                                 <i data-lucide="user-check" class="w-4 h-4 text-forest-600"></i>
                             </div>
-                            <div id="kpi-diterima" class="mt-2 text-3xl font-bold tabular-nums text-forest-700 dark:text-forest-100">0</div>
-                            <div id="kpi-diterima-sub" class="mt-1 text-xs text-neutral-500 dark:text-neutral-400 tabular-nums">Siap penerbitan SK Penempatan</div>
+                            <div id="kpi-lulus" class="mt-2 text-3xl font-bold tabular-nums text-forest-700 dark:text-forest-100">0</div>
+                            <div class="mt-1 text-xs text-neutral-500">Siap penerbitan SK Madrasah</div>
                         </div>
                     </div>
 
                     <!-- Workflow 6 Tahap -->
-                    <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl p-5">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                            <div>
-                                <h2 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Alur Kerja Rekrutmen & Seleksi (Workflow 6 Tahap)</h2>
-                                <p class="text-xs text-neutral-500 dark:text-neutral-400">Standar operasional pengadaan Guru & Tenaga Kependidikan digital</p>
-                            </div>
-                            <span id="workflow-level-badge" class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-forest-50 dark:bg-forest-800/30 text-forest-700 dark:text-forest-100 border border-forest-100 dark:border-forest-700/40 self-start sm:self-auto">
-                                Semua Jenjang
-                            </span>
+                    <div class="bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl p-5">
+                        <div class="mb-4">
+                            <h2 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Alur Kerja Rekrutmen & Seleksi (Workflow 6 Tahap)</h2>
+                            <p class="text-xs text-neutral-500 dark:text-neutral-400">Jumlah kandidat aktif pada setiap tahapan seleksi MA Nurul Ilmi</p>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5" id="workflow-steps">
-                            <!-- Filled by JS -->
+                        <div id="admin-workflow-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+                            <!-- Rendered via JS -->
                         </div>
                     </div>
 
                     <!-- Charts Grid -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                        <div class="lg:col-span-7 bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl p-5 flex flex-col">
+                        <div class="lg:col-span-7 bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl p-5 flex flex-col">
                             <div class="mb-4">
                                 <h2 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Distribusi Pelamar per Tahap Seleksi</h2>
-                                <p class="text-xs text-neutral-500 dark:text-neutral-400">Jumlah kandidat aktif pada setiap tahapan pipeline</p>
+                                <p class="text-xs text-neutral-500 dark:text-neutral-400">Pemantauan bottleneck di setiap tahap pipeline</p>
                             </div>
                             <div class="relative h-64 w-full">
-                                <canvas id="stageChart"></canvas>
+                                <canvas id="adminStageChart"></canvas>
                             </div>
                         </div>
-
-                        <div class="lg:col-span-5 bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl p-5 flex flex-col">
+                        <div class="lg:col-span-5 bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl p-5 flex flex-col">
                             <div class="mb-4">
-                                <h2 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Komposisi Pelamar per Jenjang</h2>
-                                <p class="text-xs text-neutral-500 dark:text-neutral-400">Proporsi pendaftar SD, SMP, dan SMA</p>
+                                <h2 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Komposisi Pelamar per Formasi</h2>
+                                <p class="text-xs text-neutral-500 dark:text-neutral-400">Sebaran pendaftar berdasarkan mata pelajaran / jabatan</p>
                             </div>
                             <div class="relative h-64 w-full flex items-center justify-center">
-                                <canvas id="levelChart"></canvas>
+                                <canvas id="adminJobChart"></canvas>
                             </div>
                         </div>
                     </div>
                 </section>
 
-                <!-- ========================================= -->
-                <!-- TAB 2: MANAJEMEN LOWONGAN / FORMASI       -->
-                <!-- ========================================= -->
-                <section id="tab-lowongan" class="tab-section hidden space-y-5">
+                <!-- TAB A2: MANAJEMEN FORMASI (CRUD) -->
+                <section id="admin-tab-formasi" class="admin-tab hidden space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">Daftar Lowongan & Formasi Guru/Tendik</h2>
-                            <p class="text-xs text-neutral-500 dark:text-neutral-400">Kelola kebutuhan tenaga pendidik dan kependidikan per unit jenjang</p>
+                            <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">Daftar Formasi Guru & Tendik</h2>
+                            <p class="text-xs text-neutral-500 dark:text-neutral-400">Tambah, ubah, tutup/buka kembali, atau hapus formasi di MA Nurul Ilmi.</p>
                         </div>
                         <button onclick="openJobModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-forest-600 hover:bg-forest-700 text-white transition-colors">
                             <i data-lucide="plus" class="w-4 h-4"></i>
-                            <span>Tambah Formasi Baru</span>
+                            <span>Tambah Formasi</span>
                         </button>
                     </div>
 
-                    <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl overflow-hidden">
+                    <div class="bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl overflow-hidden">
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead>
-                                    <tr class="border-b border-[#E2E5E2] dark:border-[#252A27] bg-[#F2F4F1] dark:bg-[#1E2220] text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                                        <th class="py-3 px-4">Jabatan / Mata Pelajaran</th>
-                                        <th class="py-3 px-4">Jenjang</th>
+                                    <tr class="border-b border-[#E2E5E2] dark:border-[#272C29] bg-[#F2F4F1] dark:bg-[#1E2220] text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                                        <th class="py-3 px-4">Nama Formasi</th>
+                                        <th class="py-3 px-4">Kualifikasi Utama</th>
                                         <th class="py-3 px-4 text-center">Kuota</th>
                                         <th class="py-3 px-4 text-center">Pelamar</th>
-                                        <th class="py-3 px-4">Batas Waktu</th>
                                         <th class="py-3 px-4">Status</th>
                                         <th class="py-3 px-4 text-right">Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="jobs-table-body" class="divide-y divide-[#E2E5E2] dark:divide-[#252A27] text-sm">
-                                    <!-- Filled by JS -->
+                                <tbody id="admin-jobs-tbody" class="divide-y divide-[#E2E5E2] dark:divide-[#272C29] text-sm">
+                                    <!-- Rendered via JS -->
                                 </tbody>
                             </table>
                         </div>
                     </div>
                 </section>
 
-                <!-- ========================================= -->
-                <!-- TAB 3: PIPELINE PELAMAR & SELEKSI         -->
-                <!-- ========================================= -->
-                <section id="tab-pelamar" class="tab-section hidden space-y-5">
+                <!-- TAB A3: PIPELINE PELAMAR & PENILAIAN TERBOBOT -->
+                <section id="admin-tab-pipeline" class="admin-tab hidden space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                             <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">Pipeline Pelamar & Penilaian Terbobot</h2>
-                            <p class="text-xs text-neutral-500 dark:text-neutral-400">Bobot otomatis: Administrasi 20% • Tes Tulis 25% • Microteaching 35% • Wawancara 20%</p>
+                            <p class="text-xs text-neutral-500 dark:text-neutral-400">Bobot: Administrasi 20% • Tes Tulis 25% • Microteaching 35% • Wawancara 20%</p>
                         </div>
-                        <button onclick="openApplicantModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-forest-600 hover:bg-forest-700 text-white transition-colors">
+                        <button onclick="openAdminApplicantModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-forest-600 hover:bg-forest-700 text-white transition-colors">
                             <i data-lucide="user-plus" class="w-4 h-4"></i>
                             <span>Tambah Pelamar</span>
                         </button>
                     </div>
 
-                    <!-- Search & Filter Bar -->
-                    <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl p-3 flex flex-col sm:flex-row gap-3">
+                    <!-- Search & Filter -->
+                    <div class="bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl p-3 flex flex-col md:flex-row gap-3">
                         <div class="relative flex-1">
                             <i data-lucide="search" class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="search-applicant" oninput="renderApplicantsTable()" placeholder="Cari nama pelamar, formasi, atau email..." class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                            <input type="text" id="admin-search-pel" oninput="renderAdminPipeline()" placeholder="Cari nama pelamar atau email..." class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
                         </div>
-                        <select id="filter-stage" onchange="renderApplicantsTable()" class="px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
-                            <option value="ALL">Semua Tahap Seleksi</option>
+                        <select id="admin-filter-job" onchange="renderAdminPipeline()" class="px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                            <option value="ALL">Semua Formasi</option>
+                        </select>
+                        <select id="admin-filter-stage" onchange="renderAdminPipeline()" class="px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                            <option value="ALL">Semua Tahap</option>
+                            <option value="Pengajuan/Daftar">Pengajuan/Daftar</option>
                             <option value="Seleksi Administrasi">Seleksi Administrasi</option>
-                            <option value="Tes Kompetensi">Tes Kompetensi</option>
+                            <option value="Tes Tulis">Tes Tulis</option>
                             <option value="Microteaching">Microteaching</option>
                             <option value="Wawancara">Wawancara</option>
-                            <option value="Diterima">Diterima</option>
-                            <option value="Ditolak">Ditolak</option>
+                            <option value="Pengumuman/SK">Pengumuman/SK</option>
                         </select>
                     </div>
 
-                    <!-- Applicants Table -->
-                    <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl overflow-hidden">
+                    <div class="bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl overflow-hidden">
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead>
-                                    <tr class="border-b border-[#E2E5E2] dark:border-[#252A27] bg-[#F2F4F1] dark:bg-[#1E2220] text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                                        <th class="py-3 px-4">Nama Kandidat</th>
-                                        <th class="py-3 px-4">Formasi & Jenjang</th>
-                                        <th class="py-3 px-4">Tahap Saat Ini</th>
+                                    <tr class="border-b border-[#E2E5E2] dark:border-[#272C29] bg-[#F2F4F1] dark:bg-[#1E2220] text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                                        <th class="py-3 px-4">Pelamar</th>
+                                        <th class="py-3 px-4">Formasi</th>
+                                        <th class="py-3 px-4">Tahap Seleksi</th>
                                         <th class="py-3 px-4 text-right">Skor Akhir</th>
                                         <th class="py-3 px-4">Rekomendasi</th>
                                         <th class="py-3 px-4 text-right">Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="applicants-table-body" class="divide-y divide-[#E2E5E2] dark:divide-[#252A27] text-sm">
-                                    <!-- Filled by JS -->
+                                <tbody id="admin-pipeline-tbody" class="divide-y divide-[#E2E5E2] dark:divide-[#272C29] text-sm">
+                                    <!-- Rendered via JS -->
                                 </tbody>
                             </table>
                         </div>
-                        <div class="px-4 py-2.5 border-t border-[#E2E5E2] dark:border-[#252A27] bg-[#F7F8F6] dark:bg-[#151816] text-xs text-neutral-500 dark:text-neutral-400 flex items-center justify-between">
-                            <span id="applicant-count-label" class="tabular-nums">Menampilkan 0 pelamar</span>
-                            <span>Ambang Lulus: ≥ 80 • Cadangan: 65–79 • Ditolak: &lt; 65</span>
+                        <div class="px-4 py-2.5 border-t border-[#E2E5E2] dark:border-[#272C29] bg-[#F7F8F6] dark:bg-[#151816] text-xs text-neutral-500 flex flex-wrap justify-between gap-2">
+                            <span id="admin-pipeline-count" class="tabular-nums">Menampilkan 0 pelamar</span>
+                            <span>Lulus: ≥ 80 • Cadangan: 65–79 • Tidak Lulus: &lt; 65</span>
                         </div>
                     </div>
                 </section>
 
-                <!-- ========================================= -->
-                <!-- TAB 4: OUTPUT LAPORAN REKAPITULASI        -->
-                <!-- ========================================= -->
-                <section id="tab-laporan" class="tab-section hidden space-y-5">
-                    <!-- Print-only Official Header -->
+                <!-- TAB A4: LAPORAN REKAPITULASI -->
+                <section id="admin-tab-laporan" class="admin-tab hidden space-y-5">
                     <div class="print-only pb-4 mb-4 border-b-2 border-neutral-800">
-                        <h1 class="text-xl font-bold uppercase tracking-tight">Laporan Rekapitulasi Hasil Seleksi Guru & Tendik</h1>
-                        <p class="text-sm text-neutral-600">Yayasan Pendidikan Nusantara — Unit Sekolah Terpadu SD, SMP, SMA</p>
-                        <p id="print-meta" class="text-xs text-neutral-500 mt-1"></p>
+                        <h1 class="text-xl font-bold uppercase tracking-tight">Laporan Rekapitulasi Seleksi Guru & Tendik</h1>
+                        <p class="text-sm text-neutral-600">Madrasah Aliyah Nurul Ilmi — Panitia Rekrutmen SDM</p>
+                        <p id="print-date-meta" class="text-xs text-neutral-500 mt-1"></p>
                     </div>
 
                     <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">Laporan Rekapitulasi & Peringkat Akhir Kandidat</h2>
-                            <p class="text-xs text-neutral-500 dark:text-neutral-400">Siap cetak (PDF/Print) maupun ekspor data ke format CSV/JSON</p>
+                            <h2 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">Laporan Rekapitulasi & Peringkat Akhir</h2>
+                            <p class="text-xs text-neutral-500 dark:text-neutral-400">Cetak laporan resmi, ekspor CSV/JSON, atau impor cadangan JSON.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-[#E2E5E2] dark:border-[#2C322F] bg-white dark:bg-[#191C1A] text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-[#222624] transition-colors">
+                            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-[#E2E5E2] dark:border-[#2C322F] bg-white dark:bg-[#181B19] text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-[#222624]">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                <span>Impor JSON</span>
+                                <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+                            </label>
+                            <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-[#E2E5E2] dark:border-[#2C322F] bg-white dark:bg-[#181B19] text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-[#222624]">
                                 <i data-lucide="download" class="w-3.5 h-3.5"></i>
                                 <span>Ekspor CSV</span>
                             </button>
-                            <button onclick="exportJSON()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-[#E2E5E2] dark:border-[#2C322F] bg-white dark:bg-[#191C1A] text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-[#222624] transition-colors">
+                            <button onclick="exportJSON()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-[#E2E5E2] dark:border-[#2C322F] bg-white dark:bg-[#181B19] text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-[#222624]">
                                 <i data-lucide="braces" class="w-3.5 h-3.5"></i>
                                 <span>Ekspor JSON</span>
                             </button>
-                            <button onclick="printReport()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-forest-600 hover:bg-forest-700 text-white transition-colors">
+                            <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-forest-600 hover:bg-forest-700 text-white">
                                 <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                                 <span>Cetak Laporan</span>
                             </button>
                         </div>
                     </div>
 
-                    <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#252A27] rounded-xl overflow-hidden print-border">
+                    <div class="bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl overflow-hidden print-border">
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead>
-                                    <tr class="border-b border-[#E2E5E2] dark:border-[#252A27] bg-[#F2F4F1] dark:bg-[#1E2220] text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                                    <tr class="border-b border-[#E2E5E2] dark:border-[#272C29] bg-[#F2F4F1] dark:bg-[#1E2220] text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                                         <th class="py-3 px-4 text-center w-14">Rank</th>
                                         <th class="py-3 px-4">Nama Kandidat</th>
                                         <th class="py-3 px-4">Formasi</th>
-                                        <th class="py-3 px-4 text-center">Jenjang</th>
                                         <th class="py-3 px-4 text-right">Adm (20%)</th>
                                         <th class="py-3 px-4 text-right">Tes (25%)</th>
                                         <th class="py-3 px-4 text-right">Micro (35%)</th>
@@ -434,8 +670,8 @@
                                         <th class="py-3 px-4">Rekomendasi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="report-table-body" class="divide-y divide-[#E2E5E2] dark:divide-[#252A27] text-sm">
-                                    <!-- Filled by JS -->
+                                <tbody id="admin-report-tbody" class="divide-y divide-[#E2E5E2] dark:divide-[#272C29] text-sm">
+                                    <!-- Rendered via JS -->
                                 </tbody>
                             </table>
                         </div>
@@ -446,225 +682,265 @@
         </div>
     </div>
 
-    <!-- ========================================= -->
-    <!-- MODAL 1: TAMBAH / EDIT FORMASI            -->
-    <!-- ========================================= -->
+    <!-- ===================================================================== -->
+    <!-- MODALS                                                                -->
+    <!-- ===================================================================== -->
+
+    <!-- Modal: Formulir Lamaran (Untuk Pelamar) -->
+    <div id="modal-apply" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl w-full max-w-lg overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-5 py-4 border-b border-[#E2E5E2] dark:border-[#272C29] flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Formulir Lamaran Kerja</h3>
+                    <p id="apply-job-title-label" class="text-xs text-forest-700 dark:text-forest-100 font-medium"></p>
+                </div>
+                <button onclick="closeModal('modal-apply')" class="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form id="form-apply" onsubmit="submitApplicantApplication(event)" class="p-5 space-y-4 overflow-y-auto">
+                <input type="hidden" id="apply-job-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Nama Lengkap & Gelar</label>
+                        <input type="text" id="apply-name" required class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Email</label>
+                        <input type="email" id="apply-email" readonly class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-neutral-100 dark:bg-[#141715] text-neutral-600 dark:text-neutral-400 cursor-not-allowed">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">No. HP / WhatsApp</label>
+                        <input type="text" id="apply-phone" required placeholder="0812xxxxxxxx" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Pendidikan Terakhir</label>
+                        <input type="text" id="apply-edu" required placeholder="Contoh: S1 Pendidikan Agama Islam" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Pengalaman Kerja / Mengajar</label>
+                    <textarea id="apply-exp" rows="2" required placeholder="Jelaskan singkat pengalaman mengajar atau organisasi Anda..." class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600"></textarea>
+                </div>
+                <div class="p-3.5 rounded-lg border border-dashed border-[#CBD2CE] dark:border-[#343B37] bg-[#F7F8F6] dark:bg-[#131614] space-y-2">
+                    <div class="flex items-center gap-2 text-xs font-medium text-neutral-700 dark:text-neutral-300">
+                        <i data-lucide="paperclip" class="w-3.5 h-3.5 text-forest-600"></i>
+                        <span>Simulasi Unggah Berkas (CV / Ijazah / Portofolio)</span>
+                    </div>
+                    <input type="file" id="apply-file" class="text-xs text-neutral-500 file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-medium file:bg-forest-50 file:text-forest-700 hover:file:bg-forest-100">
+                    <p class="text-[11px] text-neutral-400">Hanya nama berkas yang disimpan untuk simulasi prototipe browser.</p>
+                </div>
+                <div class="pt-2 flex justify-end gap-2 border-t border-[#E2E5E2] dark:border-[#272C29]">
+                    <button type="button" onclick="closeModal('modal-apply')" class="px-4 py-2 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#222624]">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg text-xs font-medium bg-forest-600 hover:bg-forest-700 text-white">Kirim Lamaran</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Tambah / Edit Formasi (Admin) -->
     <div id="modal-job" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#2A2F2C] rounded-xl w-full max-w-md overflow-hidden">
-            <div class="px-5 py-4 border-b border-[#E2E5E2] dark:border-[#252A27] flex items-center justify-between">
+        <div class="bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl w-full max-w-md overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#E2E5E2] dark:border-[#272C29] flex items-center justify-between">
                 <h3 id="modal-job-title" class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Tambah Formasi Baru</h3>
                 <button onclick="closeModal('modal-job')" class="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <form id="form-job" onsubmit="saveJob(event)" class="p-5 space-y-4">
                 <input type="hidden" id="job-id">
                 <div>
-                    <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Jabatan / Mata Pelajaran</label>
-                    <input type="text" id="job-title" required placeholder="Contoh: Guru Matematika SMP" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                    <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Nama Formasi</label>
+                    <input type="text" id="job-title" required placeholder="Contoh: Guru Bahasa Arab" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Kualifikasi Utama</label>
+                    <input type="text" id="job-qual" required placeholder="Contoh: S1 Pend. Bahasa Arab / Sastra Arab" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Jenjang</label>
-                        <select id="job-level" required class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
-                            <option value="SD">SD</option>
-                            <option value="SMP">SMP</option>
-                            <option value="SMA">SMA</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Kuota Kebutuhan</label>
-                        <input type="number" id="job-quota" min="1" value="1" required class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 tabular-nums focus:outline-none focus:border-forest-600">
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Batas Waktu</label>
-                        <input type="date" id="job-deadline" required class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Kuota</label>
+                        <input type="number" id="job-quota" min="1" value="1" required class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] tabular-nums focus:outline-none focus:border-forest-600">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Status</label>
-                        <select id="job-status" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
-                            <option value="Aktif">Aktif</option>
+                        <select id="job-status" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] focus:outline-none focus:border-forest-600">
+                            <option value="Dibuka">Dibuka</option>
                             <option value="Ditutup">Ditutup</option>
                         </select>
                     </div>
                 </div>
-                <div class="pt-2 flex justify-end gap-2 border-t border-[#E2E5E2] dark:border-[#252A27]">
+                <div>
+                    <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Deskripsi Singkat</label>
+                    <textarea id="job-desc" rows="2" placeholder="Tugas pokok dan tanggung jawab..." class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] focus:outline-none focus:border-forest-600"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end gap-2 border-t border-[#E2E5E2] dark:border-[#272C29]">
                     <button type="button" onclick="closeModal('modal-job')" class="px-4 py-2 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#222624]">Batal</button>
-                    <button type="submit" class="px-4 py-2 rounded-lg text-xs font-medium bg-forest-600 hover:bg-forest-700 text-white">Simpan Formasi</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg text-xs font-medium bg-forest-600 hover:bg-forest-700 text-white">Simpan</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- ========================================= -->
-    <!-- MODAL 2: DETAIL & PENILAIAN PELAMAR       -->
-    <!-- ========================================= -->
-    <div id="modal-applicant" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-[#191C1A] border border-[#E2E5E2] dark:border-[#2A2F2C] rounded-xl w-full max-w-lg overflow-hidden max-h-[92vh] flex flex-col">
-            <div class="px-5 py-4 border-b border-[#E2E5E2] dark:border-[#252A27] flex items-center justify-between shrink-0">
-                <h3 id="modal-applicant-title" class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Detail & Penilaian Pelamar</h3>
-                <button onclick="closeModal('modal-applicant')" class="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"><i data-lucide="x" class="w-4 h-4"></i></button>
+    <!-- Modal: Detail & Penilaian Terbobot (Admin) -->
+    <div id="modal-admin-applicant" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl w-full max-w-lg overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-5 py-4 border-b border-[#E2E5E2] dark:border-[#272C29] flex items-center justify-between shrink-0">
+                <h3 id="modal-aa-title" class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Penilaian Terbobot Kandidat</h3>
+                <button onclick="closeModal('modal-admin-applicant')" class="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-            <form id="form-applicant" onsubmit="saveApplicant(event)" class="p-5 space-y-4 overflow-y-auto">
-                <input type="hidden" id="app-id">
+            <form id="form-admin-applicant" onsubmit="saveAdminApplicant(event)" class="p-5 space-y-4 overflow-y-auto">
+                <input type="hidden" id="aa-id">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Nama Lengkap</label>
-                        <input type="text" id="app-name" required placeholder="Nama lengkap kandidat" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                        <input type="text" id="aa-name" required class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] focus:outline-none focus:border-forest-600">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Email Kontak</label>
-                        <input type="email" id="app-email" required placeholder="kandidat@email.com" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Email</label>
+                        <input type="email" id="aa-email" required class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] focus:outline-none focus:border-forest-600">
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Formasi yang Dilamar</label>
-                        <select id="app-job" required class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600"></select>
+                        <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Formasi</label>
+                        <select id="aa-job" required class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] focus:outline-none focus:border-forest-600"></select>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Tahap Seleksi</label>
-                        <select id="app-stage" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600">
+                        <select id="aa-stage" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] focus:outline-none focus:border-forest-600">
+                            <option value="Pengajuan/Daftar">Pengajuan/Daftar</option>
                             <option value="Seleksi Administrasi">Seleksi Administrasi</option>
-                            <option value="Tes Kompetensi">Tes Kompetensi</option>
+                            <option value="Tes Tulis">Tes Tulis</option>
                             <option value="Microteaching">Microteaching</option>
                             <option value="Wawancara">Wawancara</option>
-                            <option value="Diterima">Diterima</option>
-                            <option value="Ditolak">Ditolak</option>
+                            <option value="Pengumuman/SK">Pengumuman/SK</option>
                         </select>
                     </div>
                 </div>
 
-                <!-- Scoring Section -->
+                <!-- Scoring Panel -->
                 <div class="p-4 rounded-xl bg-[#F7F8F6] dark:bg-[#131614] border border-[#E2E5E2] dark:border-[#252A27] space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300">Skor Penilaian Terbobot (0–100)</span>
-                        <span class="text-[11px] text-neutral-500">Hitung otomatis</span>
-                    </div>
+                    <div class="text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300">Skor Evaluasi (0–100)</div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-[11px] text-neutral-500 dark:text-neutral-400 mb-1">Administrasi (20%)</label>
-                            <input type="number" id="score-adm" min="0" max="100" value="80" oninput="updateLiveScorePreview()" class="w-full px-3 py-1.5 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-white dark:bg-[#191C1A] tabular-nums focus:outline-none focus:border-forest-600">
+                            <label class="block text-[11px] text-neutral-500 mb-1">Administrasi (20%)</label>
+                            <input type="number" id="aa-adm" min="0" max="100" value="0" oninput="updateLiveScore()" class="w-full px-3 py-1.5 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-white dark:bg-[#181B19] tabular-nums focus:outline-none focus:border-forest-600">
                         </div>
                         <div>
-                            <label class="block text-[11px] text-neutral-500 dark:text-neutral-400 mb-1">Tes Tulis (25%)</label>
-                            <input type="number" id="score-tes" min="0" max="100" value="80" oninput="updateLiveScorePreview()" class="w-full px-3 py-1.5 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-white dark:bg-[#191C1A] tabular-nums focus:outline-none focus:border-forest-600">
+                            <label class="block text-[11px] text-neutral-500 mb-1">Tes Tulis (25%)</label>
+                            <input type="number" id="aa-tes" min="0" max="100" value="0" oninput="updateLiveScore()" class="w-full px-3 py-1.5 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-white dark:bg-[#181B19] tabular-nums focus:outline-none focus:border-forest-600">
                         </div>
                         <div>
-                            <label class="block text-[11px] text-neutral-500 dark:text-neutral-400 mb-1">Microteaching (35%)</label>
-                            <input type="number" id="score-micro" min="0" max="100" value="80" oninput="updateLiveScorePreview()" class="w-full px-3 py-1.5 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-white dark:bg-[#191C1A] tabular-nums focus:outline-none focus:border-forest-600">
+                            <label class="block text-[11px] text-neutral-500 mb-1">Microteaching (35%)</label>
+                            <input type="number" id="aa-micro" min="0" max="100" value="0" oninput="updateLiveScore()" class="w-full px-3 py-1.5 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-white dark:bg-[#181B19] tabular-nums focus:outline-none focus:border-forest-600">
                         </div>
                         <div>
-                            <label class="block text-[11px] text-neutral-500 dark:text-neutral-400 mb-1">Wawancara (20%)</label>
-                            <input type="number" id="score-wwc" min="0" max="100" value="80" oninput="updateLiveScorePreview()" class="w-full px-3 py-1.5 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-white dark:bg-[#191C1A] tabular-nums focus:outline-none focus:border-forest-600">
+                            <label class="block text-[11px] text-neutral-500 mb-1">Wawancara (20%)</label>
+                            <input type="number" id="aa-wwc" min="0" max="100" value="0" oninput="updateLiveScore()" class="w-full px-3 py-1.5 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-white dark:bg-[#181B19] tabular-nums focus:outline-none focus:border-forest-600">
                         </div>
                     </div>
-                    <div class="pt-3 mt-1 border-t border-[#E2E5E2] dark:border-[#252A27] flex items-center justify-between">
+                    <div class="pt-3 border-t border-[#E2E5E2] dark:border-[#252A27] flex items-center justify-between">
                         <div>
                             <div class="text-[11px] text-neutral-500">Skor Akhir Terbobot</div>
-                            <div id="live-final-score" class="text-2xl font-bold tabular-nums text-neutral-900 dark:text-neutral-100">80.0</div>
+                            <div id="aa-live-score" class="text-2xl font-bold tabular-nums text-neutral-900 dark:text-neutral-100">0.0</div>
                         </div>
                         <div class="text-right">
                             <div class="text-[11px] text-neutral-500 mb-1">Rekomendasi Otomatis</div>
-                            <div id="live-recommendation"></div>
+                            <div id="aa-live-rec"></div>
                         </div>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Catatan Pewawancara / Penguji</label>
-                    <textarea id="app-notes" rows="2" placeholder="Catatan singkat kualifikasi atau hasil observasi..." class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-forest-600"></textarea>
+                    <label class="block text-xs font-medium text-neutral-600 dark:text-neutral-400 mb-1">Catatan Panitia (Internal)</label>
+                    <textarea id="aa-notes" rows="2" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] focus:outline-none focus:border-forest-600"></textarea>
                 </div>
 
-                <div class="pt-2 flex justify-end gap-2 border-t border-[#E2E5E2] dark:border-[#252A27]">
-                    <button type="button" onclick="closeModal('modal-applicant')" class="px-4 py-2 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#222624]">Batal</button>
-                    <button type="submit" class="px-4 py-2 rounded-lg text-xs font-medium bg-forest-600 hover:bg-forest-700 text-white">Simpan Data & Nilai</button>
+                <div class="pt-2 flex justify-end gap-2 border-t border-[#E2E5E2] dark:border-[#272C29]">
+                    <button type="button" onclick="closeModal('modal-admin-applicant')" class="px-4 py-2 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#222624]">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg text-xs font-medium bg-forest-600 hover:bg-forest-700 text-white">Simpan Penilaian</button>
                 </div>
             </form>
         </div>
     </div>
 
     <script>
-        // --- 1. KONFIGURASI & DATA AWAL ---
-        const STORAGE_KEY = 'sim_sdm_rekrutmen_v1';
-        const THEME_KEY = 'sim_sdm_theme_v1';
+        // --- 1. KONSTANTA & SEED DATA MA NURUL ILMI ---
+        const STORAGE_KEY = 'sim_sdm_ma_nurul_ilmi_v1';
+        const THEME_KEY = 'sim_sdm_ni_theme_v1';
+        const SESSION_KEY = 'sim_sdm_ni_session_v1';
 
         const STAGES = [
+            'Pengajuan/Daftar',
             'Seleksi Administrasi',
-            'Tes Kompetensi',
+            'Tes Tulis',
             'Microteaching',
             'Wawancara',
-            'Diterima',
-            'Ditolak'
-        ];
-
-        const WORKFLOW_STEPS = [
-            { num: '01', title: 'Pengajuan Formasi', desc: 'Analisis kebutuhan guru/tendik tiap unit.' },
-            { num: '02', title: 'Publikasi Lowongan', desc: 'Penayangan formasi & batas pendaftaran.' },
-            { num: '03', title: 'Seleksi Administrasi', desc: 'Verifikasi berkas & linearitas ijazah (20%).' },
-            { num: '04', title: 'Tes & Microteaching', desc: 'Uji kompetensi (25%) & praktik ajar (35%).' },
-            { num: '05', title: 'Wawancara Kepsek', desc: 'Evaluasi visi & komitmen kerja (20%).' },
-            { num: '06', title: 'SK Penempatan', desc: 'Penetapan lulus & penerbitan SK yayasan.' }
+            'Pengumuman/SK'
         ];
 
         const DEFAULT_DATA = {
             jobs: [
-                { id: 101, title: 'Guru Kelas SD (Tematik)', level: 'SD', quota: 2, deadline: '2026-01-15', status: 'Aktif' },
-                { id: 102, title: 'Guru PJOK & Pembina Ekskul', level: 'SD', quota: 1, deadline: '2026-01-20', status: 'Aktif' },
-                { id: 103, title: 'Guru Matematika SMP', level: 'SMP', quota: 1, deadline: '2026-01-18', status: 'Aktif' },
-                { id: 104, title: 'Guru Bahasa Inggris SMP', level: 'SMP', quota: 1, deadline: '2026-01-25', status: 'Aktif' },
-                { id: 105, title: 'Guru Fisika SMA (Peminatan)', level: 'SMA', quota: 1, deadline: '2026-01-12', status: 'Aktif' },
-                { id: 106, title: 'Staf Tata Usaha & Operator Dapodik', level: 'SMA', quota: 1, deadline: '2026-01-30', status: 'Aktif' }
+                { id: 1, title: 'Guru Fikih', qual: 'S1 Hukum Islam / PAI (Syariah)', quota: 1, status: 'Dibuka', desc: 'Mengampu mata pelajaran Fikih kelas X–XII dan membina kegiatan ibadah madrasah.' },
+                { id: 2, title: 'Guru Bahasa Arab', qual: 'S1 Pend. Bahasa Arab / Sastra Arab', quota: 1, status: 'Dibuka', desc: 'Mengajar Bahasa Arab aktif, nahwu sharaf, serta membimbing ekstrakurikuler Muhadhoroh.' },
+                { id: 3, title: 'Guru Matematika', qual: 'S1 Pend. Matematika / Matematika Murni', quota: 2, status: 'Dibuka', desc: 'Mengampu Matematika Wajib & Peminatan serta pembinaan KSM Matematika.' },
+                { id: 4, title: 'Guru Akidah Akhlak', qual: 'S1 PAI / Aqidah Filsafat Islam', quota: 1, status: 'Dibuka', desc: 'Mengajar Akidah Akhlak dan menjadi pendamping pembinaan karakter siswa.' },
+                { id: 5, title: 'Staf Tata Usaha', qual: 'D3/S1 Administrasi / Komputer', quota: 1, status: 'Dibuka', desc: 'Mengelola surat-menyurat, arsip kepegawaian, dan pendataan EMIS/Simpatika.' }
             ],
             applicants: [
-                { id: 1, name: 'Anisa Rahmawati, S.Pd.', email: 'anisa.r@mail.id', jobId: 101, stage: 'Diterima', adm: 92, tes: 88, micro: 90, wwc: 89, notes: 'Penguasaan kelas sangat baik dan komunikatif.' },
-                { id: 2, name: 'Budi Santoso, S.Pd.SD.', email: 'budi.santoso@mail.id', jobId: 101, stage: 'Wawancara', adm: 84, tes: 78, micro: 82, wwc: 80, notes: 'Pengalaman mengajar 3 tahun di sekolah swasta.' },
-                { id: 3, name: 'Dina Marlina, S.Pd.', email: 'dina.m@mail.id', jobId: 102, stage: 'Microteaching', adm: 80, tes: 74, micro: 76, wwc: 75, notes: 'Aktif dalam kepelatihan olahraga pelajar.' },
-                { id: 4, name: 'Eko Prasetyo, M.Pd.', email: 'eko.p@mail.id', jobId: 103, stage: 'Diterima', adm: 90, tes: 94, micro: 88, wwc: 91, notes: 'Lulusan PPG Prajabatan, sangat kuat di numerasi.' },
-                { id: 5, name: 'Farah Nabila, S.Pd.', email: 'farah.n@mail.id', jobId: 103, stage: 'Tes Kompetensi', adm: 78, tes: 70, micro: 72, wwc: 70, notes: 'Perlu evaluasi lebih lanjut pada praktik mengajar.' },
-                { id: 6, name: 'Gilang Ramadhan, S.Pd.', email: 'gilang.r@mail.id', jobId: 104, stage: 'Wawancara', adm: 88, tes: 85, micro: 84, wwc: 86, notes: 'Skor TOEFL tinggi dan metode ajar interaktif.' },
-                { id: 7, name: 'Hana Pertiwi, S.Si., M.Pd.', email: 'hana.pertiwi@mail.id', jobId: 105, stage: 'Microteaching', adm: 91, tes: 87, micro: 85, wwc: 82, notes: 'Berpengalaman membimbing olimpiade fisika.' },
-                { id: 8, name: 'Irfan Hakim, S.Kom.', email: 'irfan.h@mail.id', jobId: 106, stage: 'Seleksi Administrasi', adm: 86, tes: 80, micro: 75, wwc: 78, notes: 'Mahir manajemen database & administrasi sekolah.' },
-                { id: 9, name: 'Joko Susilo, S.Pd.', email: 'joko.s@mail.id', jobId: 105, stage: 'Ditolak', adm: 62, tes: 58, micro: 60, wwc: 55, notes: 'Linearitas ijazah belum sesuai kebutuhan formasi.' },
-                { id: 10, name: 'Kartika Sari, S.Pd.', email: 'kartika.s@mail.id', jobId: 104, stage: 'Seleksi Administrasi', adm: 75, tes: 68, micro: 70, wwc: 72, notes: 'Berkas lengkap, menunggu jadwal tes tertulis.' }
+                { id: 101, name: 'Ahmad Fauzi, S.Pd.I.', email: 'ahmad.fauzi@mail.id', phone: '081234561101', edu: 'S1 Pendidikan Agama Islam', exp: '3 tahun mengajar di MTs Al-Hikmah', file: 'CV_Ahmad_Fauzi.pdf', jobId: 1, stage: 'Pengumuman/SK', adm: 92, tes: 88, micro: 90, wwc: 87, notes: 'Sangat menguasai kitab kuning & metode ajar komunikatif.' },
+                { id: 102, name: 'Siti Rahma, S.Pd.', email: 'siti.rahma@mail.id', phone: '081234561102', edu: 'S1 Pendidikan Bahasa Arab', exp: '2 tahun di Pondok Pesantren Modern', file: 'CV_Siti_Rahma.pdf', jobId: 2, stage: 'Wawancara', adm: 86, tes: 82, micro: 84, wwc: 80, notes: 'Fasih berbahasa Arab aktif.' },
+                { id: 103, name: 'Dewi Lestari, S.Pd.', email: 'dewi.lestari@mail.id', phone: '081234561103', edu: 'S1 Pendidikan Matematika', exp: '1 tahun asisten dosen', file: 'CV_Dewi_Lestari.pdf', jobId: 3, stage: 'Microteaching', adm: 80, tes: 76, micro: 74, wwc: 72, notes: 'Perlu penguatan manajemen waktu saat praktik ajar.' },
+                { id: 104, name: 'Muhammad Rizqi, M.Pd.', email: 'm.rizqi@mail.id', phone: '081234561104', edu: 'S2 Pendidikan Matematika', exp: '4 tahun pembina KSM Matematika', file: 'CV_M_Rizqi.pdf', jobId: 3, stage: 'Pengumuman/SK', adm: 94, tes: 95, micro: 91, wwc: 90, notes: 'Kandidat terbaik untuk formasi Matematika.' },
+                { id: 105, name: 'Nurul Hidayah, S.Ag.', email: 'nurul.h@mail.id', phone: '081234561105', edu: 'S1 Aqidah dan Filsafat Islam', exp: '2 tahun guru tahfidz', file: 'CV_Nurul_Hidayah.pdf', jobId: 4, stage: 'Tes Tulis', adm: 82, tes: 78, micro: 70, wwc: 70, notes: 'Menunggu jadwal microteaching.' },
+                { id: 106, name: 'Hendra Saputra, S.Kom.', email: 'hendra.s@mail.id', phone: '081234561106', edu: 'S1 Sistem Informasi', exp: '3 tahun staf administrasi sekolah', file: 'CV_Hendra_Saputra.pdf', jobId: 5, stage: 'Seleksi Administrasi', adm: 88, tes: 75, micro: 70, wwc: 76, notes: 'Berkas lengkap, berpengalaman dengan EMIS.' },
+                { id: 107, name: 'Budi Pratama, S.Pd.', email: 'budi.pratama@mail.id', phone: '081234561107', edu: 'S1 Pendidikan Bahasa Inggris', exp: 'Fresh graduate', file: 'CV_Budi_Pratama.pdf', jobId: 2, stage: 'Pengumuman/SK', adm: 60, tes: 55, micro: 58, wwc: 62, notes: 'Ijazah kurang linear dengan formasi Bahasa Arab.' },
+                { id: 108, name: 'Laila Kurnia, S.Pd.', email: 'laila.k@mail.id', phone: '081234561108', edu: 'S1 PAI', exp: '1 tahun guru honorer', file: 'CV_Laila_Kurnia.pdf', jobId: 1, stage: 'Pengajuan/Daftar', adm: 76, tes: 68, micro: 70, wwc: 70, notes: 'Baru mendaftar, menunggu verifikasi berkas.' }
             ]
         };
 
         let appData = loadData();
-        let currentLevel = 'ALL';
-        let currentTab = 'dashboard';
-        let stageChart = null;
-        let levelChart = null;
+        let session = loadSession(); // { role: 'admin' | 'applicant', email, name, phone }
+        let adminStageChart = null;
+        let adminJobChart = null;
 
         function loadData() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) return JSON.parse(raw);
-            } catch (err) {
-                console.error('Gagal membaca localStorage:', err);
-            }
+            } catch (e) { console.error(e); }
             return JSON.parse(JSON.stringify(DEFAULT_DATA));
         }
 
         function saveData() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-            } catch (err) {
-                console.error('Gagal menyimpan localStorage:', err);
-            }
+            } catch (e) { console.error(e); }
+        }
+
+        function loadSession() {
+            try {
+                const raw = sessionStorage.getItem(SESSION_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) { console.error(e); }
+            return null;
+        }
+
+        function saveSession(obj) {
+            session = obj;
+            if (obj) sessionStorage.setItem(SESSION_KEY, JSON.stringify(obj));
+            else sessionStorage.removeItem(SESSION_KEY);
         }
 
         function resetDemoData() {
             appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
             saveData();
-            refreshAll();
-            showToast('Data simulasi berhasil dikembalikan ke kondisi awal.');
+            refreshAdminViews();
+            showToast('Data simulasi MA Nurul Ilmi berhasil di-reset.');
         }
 
-        // --- 2. THEME & NAVIGATION ---
+        // --- 2. THEME & TOAST ---
         function initTheme() {
-            const saved = localStorage.getItem(THEME_KEY);
-            if (saved === 'dark') {
+            if (localStorage.getItem(THEME_KEY) === 'dark') {
                 document.documentElement.classList.add('dark');
             }
         }
@@ -672,154 +948,387 @@
         function toggleDarkMode() {
             const isDark = document.documentElement.classList.toggle('dark');
             localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-            renderCharts();
+            if (session && session.role === 'admin') renderAdminCharts();
         }
 
-        function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('-translate-x-full');
-            document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = 'pointer-events-auto px-4 py-2.5 rounded-lg text-xs font-medium bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 border border-neutral-700 dark:border-neutral-300 transition-opacity duration-200';
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 220);
+            }, 2600);
         }
 
-        function switchTab(tab) {
-            currentTab = tab;
-            document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
-            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+        // --- 3. PERHITUNGAN SKOR & REKOMENDASI ---
+        function calcScore(a) {
+            return (Number(a.adm) * 0.20) + (Number(a.tes) * 0.25) + (Number(a.micro) * 0.35) + (Number(a.wwc) * 0.20);
+        }
 
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                if (btn.dataset.tab === tab) {
-                    btn.className = 'nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors bg-forest-50 dark:bg-forest-800/30 text-forest-700 dark:text-forest-100 border border-forest-100 dark:border-forest-700/40';
+        function getRecBadge(score, stage = '') {
+            if (score >= 80) return { label: 'Lulus', cls: 'bg-forest-50 text-forest-700 border-forest-200 dark:bg-forest-800/30 dark:text-forest-100 dark:border-forest-700/50' };
+            if (score >= 65) return { label: 'Cadangan', cls: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-200 dark:border-amber-700/40' };
+            return { label: 'Tidak Lulus', cls: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-200 dark:border-rose-700/40' };
+        }
+
+        function getApplicantPublicResult(a) {
+            if (a.stage !== 'Pengumuman/SK') {
+                return { label: 'Dalam Proses', cls: 'bg-neutral-100 text-neutral-700 border-neutral-200 dark:bg-[#222624] dark:text-neutral-300 dark:border-[#303633]' };
+            }
+            return getRecBadge(calcScore(a));
+        }
+
+        function getJobById(id) {
+            return appData.jobs.find(j => j.id === id) || { title: 'Formasi Tidak Ditemukan', qual: '-', quota: 0, status: 'Ditutup' };
+        }
+
+        // --- 4. AUTH & ROUTING ---
+        function switchApplicantAuthMode(mode) {
+            const btnLogin = document.getElementById('tab-auth-login');
+            const btnReg = document.getElementById('tab-auth-register');
+            const formLogin = document.getElementById('form-applicant-login');
+            const formReg = document.getElementById('form-applicant-register');
+
+            if (mode === 'login') {
+                btnLogin.className = 'flex-1 py-1.5 rounded-md text-xs font-medium bg-white dark:bg-[#222624] text-neutral-900 dark:text-neutral-100 border border-[#D8DCD8] dark:border-[#343B37]';
+                btnReg.className = 'flex-1 py-1.5 rounded-md text-xs font-medium text-neutral-500 dark:text-neutral-400 border border-transparent';
+                formLogin.classList.remove('hidden');
+                formReg.classList.add('hidden');
+            } else {
+                btnReg.className = 'flex-1 py-1.5 rounded-md text-xs font-medium bg-white dark:bg-[#222624] text-neutral-900 dark:text-neutral-100 border border-[#D8DCD8] dark:border-[#343B37]';
+                btnLogin.className = 'flex-1 py-1.5 rounded-md text-xs font-medium text-neutral-500 dark:text-neutral-400 border border-transparent';
+                formReg.classList.remove('hidden');
+                formLogin.classList.add('hidden');
+            }
+        }
+
+        function quickFillApplicant(email) {
+            switchApplicantAuthMode('login');
+            document.getElementById('pel-login-email').value = email;
+        }
+
+        function quickFillAdmin() {
+            document.getElementById('admin-email').value = 'admin@manurulilmi.sch.id';
+            document.getElementById('admin-pass').value = 'admin123';
+        }
+
+        function handleApplicantLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('pel-login-email').value.trim().toLowerCase();
+            const found = appData.applicants.find(a => a.email.toLowerCase() === email);
+            saveSession({
+                role: 'applicant',
+                email: email,
+                name: found ? found.name : email.split('@')[0],
+                phone: found ? found.phone : ''
+            });
+            renderAppByRole();
+            showToast('Berhasil masuk ke Portal Pelamar.');
+        }
+
+        function handleApplicantRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('pel-reg-name').value.trim();
+            const email = document.getElementById('pel-reg-email').value.trim().toLowerCase();
+            const phone = document.getElementById('pel-reg-phone').value.trim();
+            saveSession({ role: 'applicant', email, name, phone });
+            renderAppByRole();
+            showToast(`Selamat datang, ${name}. Silakan pilih formasi yang tersedia.`);
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('admin-email').value.trim().toLowerCase();
+            const pass = document.getElementById('admin-pass').value;
+            if (email === 'admin@manurulilmi.sch.id' && pass === 'admin123') {
+                saveSession({ role: 'admin', email });
+                renderAppByRole();
+                showToast('Berhasil masuk ke Panel Admin SDM.');
+            } else {
+                showToast('Email atau kata sandi admin salah. Gunakan tombol Isi Cepat.');
+            }
+        }
+
+        function logout() {
+            saveSession(null);
+            renderAppByRole();
+            showToast('Anda telah keluar dari sistem.');
+        }
+
+        function renderAppByRole() {
+            const loginView = document.getElementById('login-view');
+            const pelApp = document.getElementById('applicant-app');
+            const adminApp = document.getElementById('admin-app');
+
+            loginView.classList.add('hidden');
+            pelApp.classList.add('hidden');
+            adminApp.classList.add('hidden');
+
+            if (!session) {
+                loginView.classList.remove('hidden');
+            } else if (session.role === 'applicant') {
+                pelApp.classList.remove('hidden');
+                switchApplicantTab('beranda');
+                renderApplicantViews();
+            } else if (session.role === 'admin') {
+                adminApp.classList.remove('hidden');
+                switchAdminTab('dashboard');
+                refreshAdminViews();
+            }
+            lucide.createIcons();
+        }
+
+        // --- 5. PORTAL PELAMAR ---
+        function switchApplicantTab(tab) {
+            document.querySelectorAll('.applicant-tab').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`pel-tab-${tab}`).classList.remove('hidden');
+            document.querySelectorAll('.ptab-btn').forEach(btn => {
+                if (btn.dataset.ptab === tab) {
+                    btn.className = 'ptab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap bg-forest-50 dark:bg-forest-800/30 text-forest-700 dark:text-forest-100 border border-forest-100 dark:border-forest-700/40';
                 } else {
-                    btn.className = 'nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#1E2220] border border-transparent';
+                    btn.className = 'ptab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-[#1E2220] border border-transparent';
+                }
+            });
+            renderApplicantViews();
+        }
+
+        function renderApplicantViews() {
+            if (!session || session.role !== 'applicant') return;
+            document.getElementById('pel-header-user').textContent = `${session.name} (${session.email})`;
+            document.getElementById('pel-welcome-title').textContent = `Selamat Datang, ${session.name}`;
+
+            const myApps = appData.applicants.filter(a => a.email.toLowerCase() === session.email.toLowerCase());
+
+            // Beranda: Active status stepper
+            const homeCard = document.getElementById('pel-home-status-card');
+            if (myApps.length === 0) {
+                homeCard.innerHTML = `
+                    <div class="p-6 rounded-xl border border-dashed border-[#CBD2CE] dark:border-[#343B37] text-center space-y-2">
+                        <p class="text-sm font-medium text-neutral-800 dark:text-neutral-200">Anda belum mengirim lamaran.</p>
+                        <p class="text-xs text-neutral-500">Pilih menu Lowongan Aktif untuk mulai melamar formasi di MA Nurul Ilmi.</p>
+                    </div>
+                `;
+            } else {
+                const latest = myApps[0];
+                const job = getJobById(latest.jobId);
+                const curIdx = STAGES.indexOf(latest.stage);
+                const pub = getApplicantPublicResult(latest);
+
+                homeCard.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2E5E2] dark:border-[#272C29]">
+                            <div>
+                                <div class="text-xs text-neutral-500">Lamaran Aktif Terbaru</div>
+                                <div class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">${job.title}</div>
+                            </div>
+                            <span class="inline-flex px-2.5 py-1 rounded-md text-xs font-semibold border ${pub.cls}">${pub.label}</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                            ${STAGES.map((st, idx) => {
+                                const done = idx < curIdx;
+                                const active = idx === curIdx;
+                                const boxCls = active
+                                    ? 'border-forest-600 bg-forest-50 dark:bg-forest-800/30 text-forest-700 dark:text-forest-100'
+                                    : done
+                                    ? 'border-forest-200 dark:border-forest-700/40 bg-white dark:bg-[#151816] text-forest-600 dark:text-forest-200'
+                                    : 'border-[#E2E5E2] dark:border-[#252A27] bg-[#F7F8F6] dark:bg-[#131614] text-neutral-400';
+                                return `
+                                    <div class="p-2.5 rounded-lg border ${boxCls}">
+                                        <div class="text-[10px] font-bold tabular-nums mb-0.5">Tahap ${idx + 1}</div>
+                                        <div class="text-xs font-medium leading-tight">${st}</div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Lowongan Aktif Grid
+            const jobsGrid = document.getElementById('pel-jobs-grid');
+            const openJobs = appData.jobs.filter(j => j.status === 'Dibuka');
+            if (openJobs.length === 0) {
+                jobsGrid.innerHTML = `<div class="col-span-full py-10 text-center text-sm text-neutral-400">Saat ini belum ada formasi yang dibuka.</div>`;
+            } else {
+                jobsGrid.innerHTML = openJobs.map(j => {
+                    const alreadyApplied = myApps.some(a => a.jobId === j.id);
+                    return `
+                        <div class="bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl p-5 flex flex-col justify-between gap-4">
+                            <div>
+                                <div class="flex items-start justify-between gap-2 mb-2">
+                                    <h3 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">${j.title}</h3>
+                                    <span class="shrink-0 px-2 py-0.5 rounded text-[11px] font-medium bg-forest-50 dark:bg-forest-800/30 text-forest-700 dark:text-forest-100 border border-forest-100 dark:border-forest-700/40 tabular-nums">Kuota: ${j.quota}</span>
+                                </div>
+                                <div class="text-xs text-neutral-600 dark:text-neutral-300 font-medium mb-1">Kualifikasi: ${j.qual}</div>
+                                <p class="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">${j.desc || ''}</p>
+                            </div>
+                            <div class="pt-3 border-t border-[#E2E5E2] dark:border-[#272C29] flex items-center justify-between">
+                                <span class="text-[11px] text-neutral-400">Status: Dibuka</span>
+                                ${alreadyApplied
+                                    ? `<span class="text-xs font-medium text-forest-700 dark:text-forest-100">Sudah Dilamar</span>`
+                                    : `<button onclick="openApplyModal(${j.id})" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-forest-600 hover:bg-forest-700 text-white transition-colors">Lamar Sekarang</button>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Lamaran Saya & Pengumuman
+            const myContainer = document.getElementById('pel-my-applications');
+            if (myApps.length === 0) {
+                myContainer.innerHTML = `<div class="bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl p-8 text-center text-sm text-neutral-400">Belum ada riwayat lamaran untuk akun ini.</div>`;
+            } else {
+                myContainer.innerHTML = myApps.map(a => {
+                    const job = getJobById(a.jobId);
+                    const pub = getApplicantPublicResult(a);
+                    return `
+                        <div class="bg-white dark:bg-[#181B19] border border-[#E2E5E2] dark:border-[#272C29] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="space-y-1">
+                                <div class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">${job.title}</div>
+                                <div class="text-xs text-neutral-500 dark:text-neutral-400">Tahap saat ini: <strong class="text-neutral-800 dark:text-neutral-200">${a.stage}</strong></div>
+                                <div class="text-xs text-neutral-500">Pendidikan: ${a.edu || '-'} • Berkas: ${a.file || '-'}</div>
+                            </div>
+                            <div class="flex flex-col sm:items-end gap-1.5">
+                                <span class="text-[11px] text-neutral-400">Hasil Pengumuman</span>
+                                <span class="inline-flex px-3 py-1 rounded-md text-xs font-semibold border ${pub.cls}">${pub.label}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function openApplyModal(jobId) {
+            const job = getJobById(jobId);
+            document.getElementById('form-apply').reset();
+            document.getElementById('apply-job-id').value = jobId;
+            document.getElementById('apply-job-title-label').textContent = job.title;
+            document.getElementById('apply-name').value = session.name || '';
+            document.getElementById('apply-email').value = session.email || '';
+            document.getElementById('apply-phone').value = session.phone || '';
+            openModal('modal-apply');
+        }
+
+        function submitApplicantApplication(e) {
+            e.preventDefault();
+            const fileInput = document.getElementById('apply-file');
+            const fileName = fileInput.files.length ? fileInput.files[0].name : 'Berkas_Lamaran.pdf';
+            const newApp = {
+                id: Date.now(),
+                name: document.getElementById('apply-name').value.trim(),
+                email: document.getElementById('apply-email').value.trim().toLowerCase(),
+                phone: document.getElementById('apply-phone').value.trim(),
+                edu: document.getElementById('apply-edu').value.trim(),
+                exp: document.getElementById('apply-exp').value.trim(),
+                file: fileName,
+                jobId: Number(document.getElementById('apply-job-id').value),
+                stage: 'Pengajuan/Daftar',
+                adm: 0, tes: 0, micro: 0, wwc: 0,
+                notes: 'Lamaran dikirim melalui Portal Pelamar.'
+            };
+            appData.applicants.unshift(newApp);
+            saveData();
+            closeModal('modal-apply');
+            switchApplicantTab('lamaran');
+            showToast('Lamaran berhasil dikirim dan menunggu verifikasi panitia.');
+        }
+
+        // --- 6. PANEL ADMIN SDM ---
+        function toggleAdminSidebar() {
+            document.getElementById('admin-sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('admin-sidebar-backdrop').classList.toggle('hidden');
+        }
+
+        function switchAdminTab(tab) {
+            document.querySelectorAll('.admin-tab').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`admin-tab-${tab}`).classList.remove('hidden');
+
+            document.querySelectorAll('.atab-btn').forEach(btn => {
+                if (btn.dataset.atab === tab) {
+                    btn.className = 'atab-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium bg-forest-50 dark:bg-forest-800/30 text-forest-700 dark:text-forest-100 border border-forest-100 dark:border-forest-700/40';
+                } else {
+                    btn.className = 'atab-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#1E2220] border border-transparent';
                 }
             });
 
             const meta = {
-                dashboard: ['Dashboard Eksekutif', 'Ringkasan metrik rekrutmen & seleksi Guru/Tendik secara real-time'],
-                lowongan: ['Manajemen Lowongan & Formasi', 'Kelola kuota, tenggat pendaftaran, dan status kebutuhan unit'],
-                pelamar: ['Pipeline Pelamar & Seleksi', 'Evaluasi kandidat dengan pembobotan otomatis & perubahan tahap cepat'],
-                laporan: ['Laporan Rekapitulasi', 'Peringkat akhir kandidat siap cetak dan ekspor CSV/JSON']
+                dashboard: ['Dashboard Eksekutif', 'Ringkasan metrik rekrutmen Guru & Tenaga Kependidikan MA Nurul Ilmi'],
+                formasi: ['Manajemen Formasi', 'Kelola formasi guru & tendik yang dibuka atau ditutup'],
+                pipeline: ['Pipeline & Penilaian Terbobot', 'Evaluasi skor kandidat dan kelola tahapan seleksi'],
+                laporan: ['Laporan Rekapitulasi', 'Peringkat akhir kandidat, cetak laporan, ekspor/impor data']
             };
-            document.getElementById('page-title').textContent = meta[tab][0];
-            document.getElementById('page-subtitle').textContent = meta[tab][1];
+            document.getElementById('admin-page-title').textContent = meta[tab][0];
+            document.getElementById('admin-page-subtitle').textContent = meta[tab][1];
 
             if (window.innerWidth < 1024) {
-                document.getElementById('sidebar').classList.add('-translate-x-full');
-                document.getElementById('sidebar-backdrop').classList.add('hidden');
+                document.getElementById('admin-sidebar').classList.add('-translate-x-full');
+                document.getElementById('admin-sidebar-backdrop').classList.add('hidden');
             }
-            refreshAll();
+            refreshAdminViews();
         }
 
-        function changeLevel(lvl) {
-            currentLevel = lvl;
-            document.querySelectorAll('.lvl-btn').forEach(btn => {
-                if (btn.dataset.lvl === lvl) {
-                    btn.className = 'lvl-btn px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium transition-colors bg-white dark:bg-[#2A2F2C] text-forest-700 dark:text-forest-100 border border-[#D8DCD8] dark:border-[#3A423E]';
-                } else {
-                    btn.className = 'lvl-btn px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium transition-colors text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 border border-transparent';
-                }
-            });
-            refreshAll();
-            showToast(`Filter jenjang: ${lvl === 'ALL' ? 'Semua Jenjang' : lvl}`);
+        function refreshAdminViews() {
+            renderAdminDashboard();
+            renderAdminJobs();
+            populateAdminJobFilter();
+            renderAdminPipeline();
+            renderAdminReport();
+            lucide.createIcons();
         }
 
-        // --- 3. PERHITUNGAN SKOR & REKOMENDASI ---
-        function calcFinalScore(a) {
-            return (Number(a.adm) * 0.20) + (Number(a.tes) * 0.25) + (Number(a.micro) * 0.35) + (Number(a.wwc) * 0.20);
-        }
+        function renderAdminDashboard() {
+            const totalPel = appData.applicants.length;
+            const avg = totalPel ? (appData.applicants.reduce((acc, a) => acc + calcScore(a), 0) / totalPel).toFixed(1) : '0.0';
+            const openJobs = appData.jobs.filter(j => j.status === 'Dibuka');
+            const totalQuota = openJobs.reduce((acc, j) => acc + Number(j.quota), 0);
+            const inProcess = appData.applicants.filter(a => a.stage !== 'Pengumuman/SK').length;
+            const lulusCount = appData.applicants.filter(a => calcScore(a) >= 80).length;
 
-        function getRecommendation(score) {
-            if (score >= 80) return { label: 'Lulus', cls: 'bg-forest-50 text-forest-700 border-forest-200 dark:bg-forest-800/30 dark:text-forest-100 dark:border-forest-700/50' };
-            if (score >= 65) return { label: 'Cadangan', cls: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-200 dark:border-amber-700/40' };
-            return { label: 'Ditolak', cls: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-200 dark:border-rose-700/40' };
-        }
+            document.getElementById('kpi-total-pelamar').textContent = totalPel;
+            document.getElementById('kpi-avg-score').textContent = `Rata-rata skor: ${avg}`;
+            document.getElementById('kpi-formasi-aktif').textContent = openJobs.length;
+            document.getElementById('kpi-total-kuota').textContent = `${totalQuota} kuota dibutuhkan`;
+            document.getElementById('kpi-dalam-proses').textContent = inProcess;
+            document.getElementById('kpi-lulus').textContent = lulusCount;
 
-        function getLevelBadge(lvl) {
-            const map = {
-                SD: 'bg-neutral-100 text-neutral-700 border-neutral-200 dark:bg-[#222624] dark:text-neutral-300 dark:border-[#303633]',
-                SMP: 'bg-forest-50 text-forest-700 border-forest-100 dark:bg-forest-800/30 dark:text-forest-100 dark:border-forest-700/40',
-                SMA: 'bg-neutral-800 text-white border-neutral-800 dark:bg-neutral-200 dark:text-neutral-900 dark:border-neutral-200'
-            };
-            return `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold border ${map[lvl] || map.SD}">${lvl}</span>`;
-        }
-
-        function getJobById(id) {
-            return appData.jobs.find(j => j.id === id) || { title: 'Formasi Tidak Ditemukan', level: 'SD' };
-        }
-
-        function getFilteredJobs() {
-            if (currentLevel === 'ALL') return appData.jobs;
-            return appData.jobs.filter(j => j.level === currentLevel);
-        }
-
-        function getFilteredApplicants() {
-            if (currentLevel === 'ALL') return appData.applicants;
-            return appData.applicants.filter(a => getJobById(a.jobId).level === currentLevel);
-        }
-
-        // --- 4. RENDER DASHBOARD ---
-        function renderDashboard() {
-            const jobs = getFilteredJobs();
-            const activeJobs = jobs.filter(j => j.status === 'Aktif');
-            const totalQuota = activeJobs.reduce((acc, j) => acc + Number(j.quota), 0);
-
-            const apps = getFilteredApplicants();
-            const avgScore = apps.length ? (apps.reduce((acc, a) => acc + calcFinalScore(a), 0) / apps.length).toFixed(1) : '0.0';
-            const interviewCount = apps.filter(a => a.stage === 'Wawancara' || a.stage === 'Microteaching').length;
-            const acceptedCount = apps.filter(a => a.stage === 'Diterima').length;
-
-            document.getElementById('kpi-lowongan').textContent = activeJobs.length;
-            document.getElementById('kpi-lowongan-sub').textContent = `${totalQuota} total kuota formasi`;
-            document.getElementById('kpi-pelamar').textContent = apps.length;
-            document.getElementById('kpi-pelamar-sub').textContent = `Rata-rata skor: ${avgScore}`;
-            document.getElementById('kpi-tahap-lanjut').textContent = interviewCount;
-            document.getElementById('kpi-diterima').textContent = acceptedCount;
-            document.getElementById('workflow-level-badge').textContent = currentLevel === 'ALL' ? 'Semua Jenjang' : `Jenjang ${currentLevel}`;
-
-            // Render Workflow 6 Tahap
-            const wfContainer = document.getElementById('workflow-steps');
-            const stageCounts = {
-                '01': activeJobs.length + ' Formasi',
-                '02': activeJobs.length + ' Tayang',
-                '03': apps.filter(a => a.stage === 'Seleksi Administrasi').length + ' Orang',
-                '04': apps.filter(a => a.stage === 'Tes Kompetensi' || a.stage === 'Microteaching').length + ' Orang',
-                '05': apps.filter(a => a.stage === 'Wawancara').length + ' Orang',
-                '06': acceptedCount + ' Diterima'
-            };
-
-            wfContainer.innerHTML = WORKFLOW_STEPS.map(step => `
-                <div class="p-3 rounded-lg border border-[#E2E5E2] dark:border-[#252A27] bg-[#F7F8F6] dark:bg-[#141715] flex flex-col justify-between gap-2">
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-[11px] font-bold text-forest-700 dark:text-forest-100 tabular-nums">${step.num}</span>
-                            <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white dark:bg-[#1E2220] border border-[#E2E5E2] dark:border-[#2A2F2C] text-neutral-600 dark:text-neutral-300 tabular-nums">${stageCounts[step.num]}</span>
+            const wfGrid = document.getElementById('admin-workflow-grid');
+            wfGrid.innerHTML = STAGES.map((st, idx) => {
+                const cnt = appData.applicants.filter(a => a.stage === st).length;
+                return `
+                    <div class="p-3 rounded-lg border border-[#E2E5E2] dark:border-[#272C29] bg-[#F7F8F6] dark:bg-[#131614] flex flex-col justify-between gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-forest-700 dark:text-forest-100 tabular-nums">0${idx + 1}</span>
+                            <span class="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded bg-white dark:bg-[#1D211F] border border-[#E2E5E2] dark:border-[#2C322F]">${cnt}</span>
                         </div>
-                        <div class="text-xs font-semibold text-neutral-900 dark:text-neutral-100">${step.title}</div>
-                        <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 leading-snug">${step.desc}</p>
+                        <div class="text-xs font-medium text-neutral-800 dark:text-neutral-200 leading-snug">${st}</div>
                     </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
 
-            renderCharts();
+            renderAdminCharts();
         }
 
-        function renderCharts() {
+        function renderAdminCharts() {
             const isDark = document.documentElement.classList.contains('dark');
             const textColor = isDark ? '#A3ACA6' : '#525854';
             const gridColor = isDark ? '#252A27' : '#EAECE9';
-            const apps = getFilteredApplicants();
 
-            // Chart 1: Distribusi Pelamar per Tahap
-            const stageData = STAGES.map(st => apps.filter(a => a.stage === st).length);
-            const ctx1 = document.getElementById('stageChart').getContext('2d');
-            if (stageChart) stageChart.destroy();
-            stageChart = new Chart(ctx1, {
+            const stageCounts = STAGES.map(st => appData.applicants.filter(a => a.stage === st).length);
+            const ctx1 = document.getElementById('adminStageChart').getContext('2d');
+            if (adminStageChart) adminStageChart.destroy();
+            adminStageChart = new Chart(ctx1, {
                 type: 'bar',
                 data: {
-                    labels: ['Adm.', 'Tes', 'Micro.', 'Wawancara', 'Diterima', 'Ditolak'],
+                    labels: ['Daftar', 'Adm.', 'Tes Tulis', 'Micro.', 'Wawancara', 'SK'],
                     datasets: [{
-                        label: 'Jumlah Pelamar',
-                        data: stageData,
-                        backgroundColor: ['#6B7280', '#4B5563', '#D97706', '#2D6A4F', '#1B4332', '#BE123C'],
+                        label: 'Kandidat',
+                        data: stageCounts,
+                        backgroundColor: ['#9CA3AF', '#6B7280', '#4B5563', '#D97706', '#2D6A4F', '#1B4332'],
                         borderRadius: 6,
                         maxBarThickness: 38
                     }]
@@ -829,74 +1338,56 @@
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: { stepSize: 1, color: textColor, font: { family: 'Inter', size: 11 } },
-                            grid: { color: gridColor }
-                        },
-                        x: {
-                            ticks: { color: textColor, font: { family: 'Inter', size: 11 } },
-                            grid: { display: false }
-                        }
+                        y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } },
+                        x: { ticks: { color: textColor }, grid: { display: false } }
                     }
                 }
             });
 
-            // Chart 2: Komposisi Pelamar per Jenjang
-            const allApps = appData.applicants;
-            const lvlData = ['SD', 'SMP', 'SMA'].map(lvl => allApps.filter(a => getJobById(a.jobId).level === lvl).length);
-            const ctx2 = document.getElementById('levelChart').getContext('2d');
-            if (levelChart) levelChart.destroy();
-            levelChart = new Chart(ctx2, {
+            const jobLabels = appData.jobs.map(j => j.title.replace('Guru ', ''));
+            const jobCounts = appData.jobs.map(j => appData.applicants.filter(a => a.jobId === j.id).length);
+            const ctx2 = document.getElementById('adminJobChart').getContext('2d');
+            if (adminJobChart) adminJobChart.destroy();
+            adminJobChart = new Chart(ctx2, {
                 type: 'doughnut',
                 data: {
-                    labels: ['SD', 'SMP', 'SMA'],
+                    labels: jobLabels,
                     datasets: [{
-                        data: lvlData,
-                        backgroundColor: ['#9CA3AF', '#2D6A4F', '#1F2937'],
+                        data: jobCounts,
+                        backgroundColor: ['#2D6A4F', '#52B788', '#1F2937', '#6B7280', '#D97706', '#9CA3AF'],
                         borderWidth: 1,
-                        borderColor: isDark ? '#191C1A' : '#FFFFFF'
+                        borderColor: isDark ? '#181B19' : '#FFFFFF'
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    cutout: '64%',
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: { color: textColor, boxWidth: 12, font: { family: 'Inter', size: 12 } }
-                        }
-                    }
+                    cutout: '62%',
+                    plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 11, font: { size: 11 } } } }
                 }
             });
         }
 
-        // --- 5. RENDER LOWONGAN ---
-        function renderJobsTable() {
-            const tbody = document.getElementById('jobs-table-body');
-            const jobs = getFilteredJobs();
-
-            if (!jobs.length) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-neutral-400">Belum ada formasi untuk jenjang ini.</td></tr>`;
+        function renderAdminJobs() {
+            const tbody = document.getElementById('admin-jobs-tbody');
+            if (!appData.jobs.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-neutral-400">Belum ada formasi.</td></tr>`;
                 return;
             }
-
-            tbody.innerHTML = jobs.map(j => {
+            tbody.innerHTML = appData.jobs.map(j => {
                 const count = appData.applicants.filter(a => a.jobId === j.id).length;
-                const statusCls = j.status === 'Aktif'
+                const badge = j.status === 'Dibuka'
                     ? 'bg-forest-50 text-forest-700 border-forest-200 dark:bg-forest-800/30 dark:text-forest-100 dark:border-forest-700/40'
                     : 'bg-neutral-100 text-neutral-600 border-neutral-200 dark:bg-[#222624] dark:text-neutral-400 dark:border-[#303633]';
-
                 return `
-                    <tr class="hover:bg-[#F7F8F6] dark:hover:bg-[#1E2220] transition-colors">
+                    <tr class="hover:bg-[#F7F8F6] dark:hover:bg-[#1E2220]">
                         <td class="py-3 px-4 font-medium text-neutral-900 dark:text-neutral-100">${j.title}</td>
-                        <td class="py-3 px-4">${getLevelBadge(j.level)}</td>
+                        <td class="py-3 px-4 text-xs text-neutral-600 dark:text-neutral-300">${j.qual}</td>
                         <td class="py-3 px-4 text-center tabular-nums font-semibold">${j.quota}</td>
-                        <td class="py-3 px-4 text-center tabular-nums text-neutral-600 dark:text-neutral-300">${count}</td>
-                        <td class="py-3 px-4 tabular-nums text-xs text-neutral-500 dark:text-neutral-400">${j.deadline}</td>
-                        <td class="py-3 px-4"><span class="inline-flex px-2 py-0.5 rounded text-xs font-medium border ${statusCls}">${j.status}</span></td>
+                        <td class="py-3 px-4 text-center tabular-nums">${count}</td>
+                        <td class="py-3 px-4"><span class="inline-flex px-2 py-0.5 rounded text-xs font-medium border ${badge}">${j.status}</span></td>
                         <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+                            <button onclick="toggleJobStatus(${j.id})" class="px-2 py-1 rounded text-xs border border-[#E2E5E2] dark:border-[#2C322F] text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#262B28]">${j.status === 'Dibuka' ? 'Tutup' : 'Buka'}</button>
                             <button onclick="openJobModal(${j.id})" class="px-2 py-1 rounded text-xs border border-[#E2E5E2] dark:border-[#2C322F] text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-[#262B28]">Edit</button>
                             <button onclick="deleteJob(${j.id})" class="px-2 py-1 rounded text-xs border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20">Hapus</button>
                         </td>
@@ -905,21 +1396,27 @@
             }).join('');
         }
 
-        // --- 6. RENDER PELAMAR ---
-        function renderApplicantsTable() {
-            const tbody = document.getElementById('applicants-table-body');
-            const query = document.getElementById('search-applicant').value.toLowerCase();
-            const stageFilter = document.getElementById('filter-stage').value;
+        function populateAdminJobFilter() {
+            const sel = document.getElementById('admin-filter-job');
+            const prev = sel.value;
+            sel.innerHTML = `<option value="ALL">Semua Formasi</option>` + appData.jobs.map(j => `<option value="${j.id}">${j.title}</option>`).join('');
+            sel.value = prev || 'ALL';
+        }
 
-            const list = getFilteredApplicants().filter(a => {
-                const job = getJobById(a.jobId);
-                const matchText = a.name.toLowerCase().includes(query) || a.email.toLowerCase().includes(query) || job.title.toLowerCase().includes(query);
-                const matchStage = stageFilter === 'ALL' || a.stage === stageFilter;
-                return matchText && matchStage;
+        function renderAdminPipeline() {
+            const tbody = document.getElementById('admin-pipeline-tbody');
+            const q = document.getElementById('admin-search-pel').value.toLowerCase();
+            const jobF = document.getElementById('admin-filter-job').value;
+            const stageF = document.getElementById('admin-filter-stage').value;
+
+            const list = appData.applicants.filter(a => {
+                const matchQ = a.name.toLowerCase().includes(q) || a.email.toLowerCase().includes(q);
+                const matchJ = jobF === 'ALL' || String(a.jobId) === jobF;
+                const matchS = stageF === 'ALL' || a.stage === stageF;
+                return matchQ && matchJ && matchS;
             });
 
-            document.getElementById('applicant-count-label').textContent = `Menampilkan ${list.length} pelamar`;
-
+            document.getElementById('admin-pipeline-count').textContent = `Menampilkan ${list.length} pelamar`;
             if (!list.length) {
                 tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-neutral-400">Tidak ada pelamar yang sesuai filter.</td></tr>`;
                 return;
@@ -927,98 +1424,75 @@
 
             tbody.innerHTML = list.map(a => {
                 const job = getJobById(a.jobId);
-                const score = calcFinalScore(a);
-                const rec = getRecommendation(score);
-
+                const score = calcScore(a);
+                const rec = getRecBadge(score);
                 return `
-                    <tr class="hover:bg-[#F7F8F6] dark:hover:bg-[#1E2220] transition-colors">
+                    <tr class="hover:bg-[#F7F8F6] dark:hover:bg-[#1E2220]">
                         <td class="py-3 px-4">
                             <div class="font-medium text-neutral-900 dark:text-neutral-100">${a.name}</div>
-                            <div class="text-xs text-neutral-500 dark:text-neutral-400">${a.email}</div>
+                            <div class="text-xs text-neutral-500">${a.email}</div>
                         </td>
+                        <td class="py-3 px-4 text-xs font-medium text-neutral-700 dark:text-neutral-300">${job.title}</td>
                         <td class="py-3 px-4">
-                            <div class="text-xs font-medium text-neutral-800 dark:text-neutral-200 mb-1">${job.title}</div>
-                            ${getLevelBadge(job.level)}
-                        </td>
-                        <td class="py-3 px-4">
-                            <select onchange="quickChangeStage(${a.id}, this.value)" class="px-2 py-1 text-xs rounded-md border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] text-neutral-800 dark:text-neutral-200 focus:outline-none focus:border-forest-600">
+                            <select onchange="quickUpdateStage(${a.id}, this.value)" class="px-2 py-1 text-xs rounded-md border border-[#E2E5E2] dark:border-[#2C322F] bg-[#F7F8F6] dark:bg-[#111312] focus:outline-none focus:border-forest-600">
                                 ${STAGES.map(st => `<option value="${st}" ${st === a.stage ? 'selected' : ''}>${st}</option>`).join('')}
                             </select>
                         </td>
-                        <td class="py-3 px-4 text-right font-bold tabular-nums text-neutral-900 dark:text-neutral-100">${score.toFixed(1)}</td>
-                        <td class="py-3 px-4">
-                            <span class="inline-flex px-2 py-0.5 rounded text-xs font-semibold border ${rec.cls}">${rec.label}</span>
-                        </td>
+                        <td class="py-3 px-4 text-right font-bold tabular-nums">${score.toFixed(1)}</td>
+                        <td class="py-3 px-4"><span class="inline-flex px-2 py-0.5 rounded text-xs font-semibold border ${rec.cls}">${rec.label}</span></td>
                         <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
-                            <button onclick="openApplicantModal(${a.id})" class="px-2.5 py-1 rounded text-xs font-medium border border-forest-200 dark:border-forest-700/50 text-forest-700 dark:text-forest-100 bg-forest-50 dark:bg-forest-800/30 hover:bg-forest-100">Nilai / Detail</button>
-                            <button onclick="deleteApplicant(${a.id})" class="px-2 py-1 rounded text-xs border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20">Hapus</button>
+                            <button onclick="openAdminApplicantModal(${a.id})" class="px-2.5 py-1 rounded text-xs font-medium border border-forest-200 dark:border-forest-700/50 bg-forest-50 dark:bg-forest-800/30 text-forest-700 dark:text-forest-100">Nilai</button>
+                            <button onclick="deleteApplicant(${a.id})" class="px-2 py-1 rounded text-xs border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400">Hapus</button>
                         </td>
                     </tr>
                 `;
             }).join('');
         }
 
-        // --- 7. RENDER LAPORAN REKAPITULASI ---
-        function renderReportTable() {
-            const tbody = document.getElementById('report-table-body');
-            const list = [...getFilteredApplicants()]
-                .map(a => ({ ...a, finalScore: calcFinalScore(a), job: getJobById(a.jobId) }))
+        function renderAdminReport() {
+            const tbody = document.getElementById('admin-report-tbody');
+            const ranked = [...appData.applicants]
+                .map(a => ({ ...a, finalScore: calcScore(a), jobTitle: getJobById(a.jobId).title }))
                 .sort((a, b) => b.finalScore - a.finalScore);
 
-            document.getElementById('print-meta').textContent = `Filter Jenjang: ${currentLevel === 'ALL' ? 'Semua Jenjang (SD, SMP, SMA)' : currentLevel} • Tanggal Cetak: ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+            document.getElementById('print-date-meta').textContent = `Tanggal Cetak: ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })} • Total Kandidat: ${ranked.length}`;
 
-            if (!list.length) {
-                tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-neutral-400">Belum ada data kandidat untuk dilaporkan.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = list.map((a, idx) => {
-                const rec = getRecommendation(a.finalScore);
+            tbody.innerHTML = ranked.map((a, i) => {
+                const rec = getRecBadge(a.finalScore);
                 return `
-                    <tr class="hover:bg-[#F7F8F6] dark:hover:bg-[#1E2220] transition-colors">
-                        <td class="py-3 px-4 text-center font-bold tabular-nums text-neutral-500">#${idx + 1}</td>
+                    <tr class="hover:bg-[#F7F8F6] dark:hover:bg-[#1E2220]">
+                        <td class="py-3 px-4 text-center font-bold tabular-nums text-neutral-500">#${i + 1}</td>
                         <td class="py-3 px-4 font-medium text-neutral-900 dark:text-neutral-100">${a.name}</td>
-                        <td class="py-3 px-4 text-xs text-neutral-600 dark:text-neutral-300">${a.job.title}</td>
-                        <td class="py-3 px-4 text-center">${getLevelBadge(a.job.level)}</td>
+                        <td class="py-3 px-4 text-xs text-neutral-600 dark:text-neutral-300">${a.jobTitle}</td>
                         <td class="py-3 px-4 text-right tabular-nums">${a.adm}</td>
                         <td class="py-3 px-4 text-right tabular-nums">${a.tes}</td>
                         <td class="py-3 px-4 text-right tabular-nums">${a.micro}</td>
                         <td class="py-3 px-4 text-right tabular-nums">${a.wwc}</td>
-                        <td class="py-3 px-4 text-right font-bold tabular-nums text-neutral-900 dark:text-neutral-100">${a.finalScore.toFixed(1)}</td>
+                        <td class="py-3 px-4 text-right font-bold tabular-nums">${a.finalScore.toFixed(1)}</td>
                         <td class="py-3 px-4"><span class="inline-flex px-2 py-0.5 rounded text-xs font-semibold border ${rec.cls}">${rec.label}</span></td>
                     </tr>
                 `;
             }).join('');
         }
 
-        // --- 8. CRUD ACTIONS & MODALS ---
-        function openModal(id) {
-            document.getElementById(id).classList.remove('hidden');
-            lucide.createIcons();
-        }
+        // --- 7. CRUD MODALS ---
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); lucide.createIcons(); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-        function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
-        }
-
-        // Jobs CRUD
         function openJobModal(id = null) {
             document.getElementById('form-job').reset();
             if (id) {
                 const j = appData.jobs.find(x => x.id === id);
-                if (!j) return;
                 document.getElementById('modal-job-title').textContent = 'Edit Formasi';
                 document.getElementById('job-id').value = j.id;
                 document.getElementById('job-title').value = j.title;
-                document.getElementById('job-level').value = j.level;
+                document.getElementById('job-qual').value = j.qual;
                 document.getElementById('job-quota').value = j.quota;
-                document.getElementById('job-deadline').value = j.deadline;
                 document.getElementById('job-status').value = j.status;
+                document.getElementById('job-desc').value = j.desc || '';
             } else {
                 document.getElementById('modal-job-title').textContent = 'Tambah Formasi Baru';
                 document.getElementById('job-id').value = '';
-                document.getElementById('job-level').value = currentLevel === 'ALL' ? 'SD' : currentLevel;
-                document.getElementById('job-deadline').value = '2026-01-31';
             }
             openModal('modal-job');
         }
@@ -1029,12 +1503,11 @@
             const payload = {
                 id: idVal ? Number(idVal) : Date.now(),
                 title: document.getElementById('job-title').value.trim(),
-                level: document.getElementById('job-level').value,
+                qual: document.getElementById('job-qual').value.trim(),
                 quota: Number(document.getElementById('job-quota').value),
-                deadline: document.getElementById('job-deadline').value,
-                status: document.getElementById('job-status').value
+                status: document.getElementById('job-status').value,
+                desc: document.getElementById('job-desc').value.trim()
             };
-
             if (idVal) {
                 const idx = appData.jobs.findIndex(j => j.id === Number(idVal));
                 if (idx !== -1) appData.jobs[idx] = payload;
@@ -1045,147 +1518,155 @@
             }
             saveData();
             closeModal('modal-job');
-            refreshAll();
+            refreshAdminViews();
+        }
+
+        function toggleJobStatus(id) {
+            const j = appData.jobs.find(x => x.id === id);
+            if (!j) return;
+            j.status = j.status === 'Dibuka' ? 'Ditutup' : 'Dibuka';
+            saveData();
+            refreshAdminViews();
+            showToast(`Status formasi diubah menjadi ${j.status}.`);
         }
 
         function deleteJob(id) {
             appData.jobs = appData.jobs.filter(j => j.id !== id);
             appData.applicants = appData.applicants.filter(a => a.jobId !== id);
             saveData();
-            refreshAll();
-            showToast('Formasi dan pelamar terkait telah dihapus.');
+            refreshAdminViews();
+            showToast('Formasi dihapus.');
         }
 
-        // Applicants CRUD
-        function openApplicantModal(id = null) {
-            document.getElementById('form-applicant').reset();
-            const jobSelect = document.getElementById('app-job');
-            jobSelect.innerHTML = appData.jobs.map(j => `<option value="${j.id}">[${j.level}] ${j.title}</option>`).join('');
+        function openAdminApplicantModal(id = null) {
+            document.getElementById('form-admin-applicant').reset();
+            const jobSel = document.getElementById('aa-job');
+            jobSel.innerHTML = appData.jobs.map(j => `<option value="${j.id}">${j.title}</option>`).join('');
 
             if (id) {
                 const a = appData.applicants.find(x => x.id === id);
-                if (!a) return;
-                document.getElementById('modal-applicant-title').textContent = 'Detail & Penilaian Pelamar';
-                document.getElementById('app-id').value = a.id;
-                document.getElementById('app-name').value = a.name;
-                document.getElementById('app-email').value = a.email;
-                document.getElementById('app-job').value = a.jobId;
-                document.getElementById('app-stage').value = a.stage;
-                document.getElementById('score-adm').value = a.adm;
-                document.getElementById('score-tes').value = a.tes;
-                document.getElementById('score-micro').value = a.micro;
-                document.getElementById('score-wwc').value = a.wwc;
-                document.getElementById('app-notes').value = a.notes || '';
+                document.getElementById('modal-aa-title').textContent = 'Penilaian Terbobot Kandidat';
+                document.getElementById('aa-id').value = a.id;
+                document.getElementById('aa-name').value = a.name;
+                document.getElementById('aa-email').value = a.email;
+                document.getElementById('aa-job').value = a.jobId;
+                document.getElementById('aa-stage').value = a.stage;
+                document.getElementById('aa-adm').value = a.adm;
+                document.getElementById('aa-tes').value = a.tes;
+                document.getElementById('aa-micro').value = a.micro;
+                document.getElementById('aa-wwc').value = a.wwc;
+                document.getElementById('aa-notes').value = a.notes || '';
             } else {
-                document.getElementById('modal-applicant-title').textContent = 'Tambah Pelamar Baru';
-                document.getElementById('app-id').value = '';
-                document.getElementById('score-adm').value = 80;
-                document.getElementById('score-tes').value = 80;
-                document.getElementById('score-micro').value = 80;
-                document.getElementById('score-wwc').value = 80;
+                document.getElementById('modal-aa-title').textContent = 'Tambah Pelamar Baru';
+                document.getElementById('aa-id').value = '';
             }
-            updateLiveScorePreview();
-            openModal('modal-applicant');
+            updateLiveScore();
+            openModal('modal-admin-applicant');
         }
 
-        function updateLiveScorePreview() {
+        function updateLiveScore() {
             const temp = {
-                adm: document.getElementById('score-adm').value || 0,
-                tes: document.getElementById('score-tes').value || 0,
-                micro: document.getElementById('score-micro').value || 0,
-                wwc: document.getElementById('score-wwc').value || 0
+                adm: document.getElementById('aa-adm').value || 0,
+                tes: document.getElementById('aa-tes').value || 0,
+                micro: document.getElementById('aa-micro').value || 0,
+                wwc: document.getElementById('aa-wwc').value || 0
             };
-            const score = calcFinalScore(temp);
-            const rec = getRecommendation(score);
-            document.getElementById('live-final-score').textContent = score.toFixed(1);
-            document.getElementById('live-recommendation').innerHTML = `<span class="inline-flex px-2.5 py-0.5 rounded text-xs font-semibold border ${rec.cls}">${rec.label}</span>`;
+            const score = calcScore(temp);
+            const rec = getRecBadge(score);
+            document.getElementById('aa-live-score').textContent = score.toFixed(1);
+            document.getElementById('aa-live-rec').innerHTML = `<span class="inline-flex px-2.5 py-0.5 rounded text-xs font-semibold border ${rec.cls}">${rec.label}</span>`;
         }
 
-        function saveApplicant(e) {
+        function saveAdminApplicant(e) {
             e.preventDefault();
-            const idVal = document.getElementById('app-id').value;
+            const idVal = document.getElementById('aa-id').value;
+            const existing = idVal ? appData.applicants.find(x => x.id === Number(idVal)) : null;
             const payload = {
                 id: idVal ? Number(idVal) : Date.now(),
-                name: document.getElementById('app-name').value.trim(),
-                email: document.getElementById('app-email').value.trim(),
-                jobId: Number(document.getElementById('app-job').value),
-                stage: document.getElementById('app-stage').value,
-                adm: Number(document.getElementById('score-adm').value),
-                tes: Number(document.getElementById('score-tes').value),
-                micro: Number(document.getElementById('score-micro').value),
-                wwc: Number(document.getElementById('score-wwc').value),
-                notes: document.getElementById('app-notes').value.trim()
+                name: document.getElementById('aa-name').value.trim(),
+                email: document.getElementById('aa-email').value.trim().toLowerCase(),
+                phone: existing ? existing.phone : '-',
+                edu: existing ? existing.edu : '-',
+                exp: existing ? existing.exp : '-',
+                file: existing ? existing.file : '-',
+                jobId: Number(document.getElementById('aa-job').value),
+                stage: document.getElementById('aa-stage').value,
+                adm: Number(document.getElementById('aa-adm').value),
+                tes: Number(document.getElementById('aa-tes').value),
+                micro: Number(document.getElementById('aa-micro').value),
+                wwc: Number(document.getElementById('aa-wwc').value),
+                notes: document.getElementById('aa-notes').value.trim()
             };
-
             if (idVal) {
-                const idx = appData.applicants.findIndex(a => a.id === Number(idVal));
+                const idx = appData.applicants.findIndex(x => x.id === Number(idVal));
                 if (idx !== -1) appData.applicants[idx] = payload;
-                showToast('Data dan nilai pelamar berhasil diperbarui.');
+                showToast('Nilai & data kandidat diperbarui.');
             } else {
                 appData.applicants.unshift(payload);
-                showToast('Pelamar baru berhasil ditambahkan.');
+                showToast('Pelamar baru ditambahkan.');
             }
             saveData();
-            closeModal('modal-applicant');
-            refreshAll();
+            closeModal('modal-admin-applicant');
+            refreshAdminViews();
         }
 
-        function quickChangeStage(id, newStage) {
+        function quickUpdateStage(id, newStage) {
             const a = appData.applicants.find(x => x.id === id);
             if (!a) return;
             a.stage = newStage;
             saveData();
-            refreshAll();
-            showToast(`Tahap ${a.name} diubah ke ${newStage}.`);
+            refreshAdminViews();
+            showToast(`Tahap ${a.name} diperbarui ke ${newStage}.`);
         }
 
         function deleteApplicant(id) {
             appData.applicants = appData.applicants.filter(a => a.id !== id);
             saveData();
-            refreshAll();
+            refreshAdminViews();
             showToast('Data pelamar dihapus.');
         }
 
-        // --- 9. EXPORT & PRINT ---
+        // --- 8. EKSPOR & IMPOR ---
         function exportCSV() {
-            const list = [...getFilteredApplicants()]
-                .map(a => ({ ...a, finalScore: calcFinalScore(a), job: getJobById(a.jobId) }))
+            const ranked = [...appData.applicants]
+                .map(a => ({ ...a, finalScore: calcScore(a), jobTitle: getJobById(a.jobId).title }))
                 .sort((a, b) => b.finalScore - a.finalScore);
-
-            const headers = ['Rank', 'Nama', 'Email', 'Formasi', 'Jenjang', 'Tahap', 'Adm(20%)', 'Tes(25%)', 'Micro(35%)', 'Wawancara(20%)', 'Skor Akhir', 'Rekomendasi'];
-            const rows = list.map((a, i) => [
-                i + 1,
-                `"${a.name}"`,
-                a.email,
-                `"${a.job.title}"`,
-                a.job.level,
-                a.stage,
-                a.adm,
-                a.tes,
-                a.micro,
-                a.wwc,
-                a.finalScore.toFixed(1),
-                getRecommendation(a.finalScore).label
+            const headers = ['Rank', 'Nama', 'Email', 'Formasi', 'Tahap', 'Adm(20%)', 'Tes(25%)', 'Micro(35%)', 'Wawancara(20%)', 'Skor Akhir', 'Rekomendasi'];
+            const rows = ranked.map((a, i) => [
+                i + 1, `"${a.name}"`, a.email, `"${a.jobTitle}"`, a.stage, a.adm, a.tes, a.micro, a.wwc, a.finalScore.toFixed(1), getRecBadge(a.finalScore).label
             ]);
-
             const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-            downloadFile(csv, `rekap_rekrutmen_${currentLevel.toLowerCase()}.csv`, 'text/csv;charset=utf-8;');
+            downloadFile(csv, 'rekap_rekrutmen_ma_nurul_ilmi.csv', 'text/csv;charset=utf-8;');
             showToast('Laporan CSV berhasil diekspor.');
         }
 
         function exportJSON() {
-            const data = {
-                exportedAt: new Date().toISOString(),
-                levelFilter: currentLevel,
-                jobs: getFilteredJobs(),
-                applicants: getFilteredApplicants().map(a => ({
-                    ...a,
-                    finalScore: Number(calcFinalScore(a).toFixed(1)),
-                    recommendation: getRecommendation(calcFinalScore(a)).label
-                }))
+            const json = JSON.stringify(appData, null, 2);
+            downloadFile(json, 'backup_sim_sdm_ma_nurul_ilmi.json', 'application/json');
+            showToast('Backup JSON berhasil diekspor.');
+        }
+
+        function importJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const parsed = JSON.parse(evt.target.result);
+                    if (Array.isArray(parsed.jobs) && Array.isArray(parsed.applicants)) {
+                        appData = parsed;
+                        saveData();
+                        refreshAdminViews();
+                        showToast('Data JSON berhasil diimpor.');
+                    } else {
+                        showToast('Format JSON tidak valid.');
+                    }
+                } catch (err) {
+                    showToast('Gagal membaca file JSON.');
+                }
             };
-            downloadFile(JSON.stringify(data, null, 2), `rekap_rekrutmen_${currentLevel.toLowerCase()}.json`, 'application/json');
-            showToast('Laporan JSON berhasil diekspor.');
+            reader.readAsText(file);
+            e.target.value = '';
         }
 
         function downloadFile(content, filename, mime) {
@@ -1200,34 +1681,9 @@
             URL.revokeObjectURL(url);
         }
 
-        function printReport() {
-            window.print();
-        }
-
-        // --- 10. TOAST & INIT ---
-        function showToast(msg) {
-            const container = document.getElementById('toast-container');
-            const el = document.createElement('div');
-            el.className = 'pointer-events-auto px-4 py-2.5 rounded-lg text-xs font-medium bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 border border-neutral-700 dark:border-neutral-300 transition-opacity duration-200';
-            el.textContent = msg;
-            container.appendChild(el);
-            setTimeout(() => {
-                el.style.opacity = '0';
-                setTimeout(() => el.remove(), 220);
-            }, 2600);
-        }
-
-        function refreshAll() {
-            renderDashboard();
-            renderJobsTable();
-            renderApplicantsTable();
-            renderReportTable();
-            lucide.createIcons();
-        }
-
         window.addEventListener('DOMContentLoaded', () => {
             initTheme();
-            refreshAll();
+            renderAppByRole();
         });
     </script>
 </body>
