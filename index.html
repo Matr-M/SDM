@@ -27,6 +27,7 @@
                         forest: {
                             50: '#EDF5F0',
                             100: '#D8EAE0',
+                            200: '#B8D9C6',
                             500: '#3B8263',
                             600: '#2D6A4F',
                             700: '#23533E',
@@ -677,7 +678,7 @@
         let adminStageChart = null;
         let adminJobChart = null;
 
-        function setConnectionStatus(status) {
+        function setConnectionStatus(status, reason = '') {
             const labels = {
                 online: {
                     text: 'Tersinkronisasi',
@@ -685,7 +686,7 @@
                     dot: 'bg-forest-600'
                 },
                 offline: {
-                    text: 'Mode Lokal',
+                    text: reason ? `Lokal (${reason})` : 'Mode Lokal',
                     cls: 'bg-neutral-100 text-neutral-600 border-neutral-200 dark:bg-[#222624] dark:text-neutral-300 dark:border-[#303633]',
                     dot: 'bg-neutral-400'
                 },
@@ -699,14 +700,16 @@
             ['fb-status-pel', 'fb-status-admin'].forEach(id => {
                 const el = document.getElementById(id);
                 if (!el) return;
-                el.className = `hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${cfg.cls}`;
+                el.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${cfg.cls}`;
                 el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${cfg.dot}"></span><span>${cfg.text}</span>`;
+                if (reason) el.setAttribute('title', reason);
+                else el.removeAttribute('title');
             });
         }
 
         async function initFirebase() {
             if (!firebaseConfig) {
-                setConnectionStatus('offline');
+                setConnectionStatus('offline', 'firebaseConfig kosong');
                 return;
             }
             try {
@@ -736,7 +739,9 @@
                     if (session && session.role === 'admin') refreshAdminViews();
                 }, (err) => {
                     console.error('Firestore jobs error:', err);
-                    setConnectionStatus('offline');
+                    const msg = err?.code || err?.message || 'Gagal baca formasi';
+                    setConnectionStatus('offline', msg);
+                    showToast(`Firestore: ${msg}`);
                 });
 
                 onSnapshot(applicantsCol, (snap) => {
@@ -747,13 +752,17 @@
                     if (session && session.role === 'admin') refreshAdminViews();
                 }, (err) => {
                     console.error('Firestore applicants error:', err);
-                    setConnectionStatus('offline');
+                    const msg = err?.code || err?.message || 'Gagal baca pelamar';
+                    setConnectionStatus('offline', msg);
+                    showToast(`Firestore: ${msg}`);
                 });
 
                 setConnectionStatus('online');
             } catch (err) {
                 console.error('Firebase init error:', err);
-                setConnectionStatus('offline');
+                const msg = err?.code || err?.message || 'Gagal terhubung';
+                setConnectionStatus('offline', msg);
+                showToast(`Firebase: ${msg}`);
             }
         }
 
