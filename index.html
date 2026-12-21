@@ -644,7 +644,7 @@
         const THEME_KEY = 'sim_sdm_ni_theme_v2';
         const SESSION_KEY = 'sim_sdm_ni_session_v2';
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'ma-nurul-ilmi-sim-sdm';
-        const defaultFirebaseConfig = {
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
             apiKey: "AIzaSyAMFiwbm_nYawXbEx7tX0-2wRX5AfScabw",
             authDomain: "psdm-8959f.firebaseapp.com",
             projectId: "psdm-8959f",
@@ -653,7 +653,6 @@
             appId: "1:331729505122:web:fcedaf9f1b99c3a700fa3b",
             measurementId: "G-3X68TV4KM0"
         };
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : defaultFirebaseConfig;
 
         let db = null;
         let auth = null;
